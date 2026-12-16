@@ -1,0 +1,32 @@
+---
+import { MOBILE_TABS } from '../data/site';
+import { isPathActive, stripBase, withBase } from '../lib/paths';
+
+const currentPath = stripBase(Astro.url.pathname);
+const glyphs: Record<string, string> = {
+  '/': '卷',
+  '/path': '路',
+  '/practice': '练',
+  '/review': '错',
+};
+---
+
+<nav class="mobile-tabbar" aria-label="移动端快捷导航">
+  {
+    MOBILE_TABS.map((item) => {
+      const active = item.href === '/' ? currentPath === '/' : isPathActive(currentPath, item.href);
+      return (
+        <a
+          class:list={['tabbar-link', { 'is-active': active }]}
+          href={withBase(item.href)}
+          aria-current={active ? 'page' : undefined}
+        >
+          <span class="tabbar-icon" aria-hidden="true">
+            {glyphs[item.href] ?? '·'}
+          </span>
+          <span>{item.label}</span>
+        </a>
+      );
+    })
+  }
+</nav>

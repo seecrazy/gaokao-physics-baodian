@@ -1,0 +1,324 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { MODULES } from '../data/modules';
+import { QUESTIONS, QUESTION_MAP } from '../data/questions';
+import { DIAGNOSTIC_QUESTION_IDS } from '../data/diagnostic';
+import { MOCK_PAPER, paperQuestionIds } from '../data/papers';
+import { withBase } from '../lib/paths';
+
+const lessonEntries = await getCollection('lessons');
+const lessonsByModule = new Map(
+  MODULES.map((module) => [
+    module.id,
+    lessonEntries
+      .filter((lesson) => lesson.data.moduleId === module.id)
+      .sort((a, b) => a.data.order - b.data.order),
+  ]),
+);
+const moduleAccents = ['blue', 'teal', 'gold', 'red', 'ink', 'green', 'brown', 'plum'];
+
+const tierCounts = (moduleId: string) => {
+  const questions = QUESTIONS.filter((question) => question.moduleId === moduleId);
+  return {
+    basic: questions.filter((question) => question.tier === 'basic').length,
+    medium: questions.filter((question) => question.tier === 'medium').length,
+    hard: questions.filter((question) => question.tier === 'hard').length,
+    total: questions.length,
+  };
+};
+
+const countByModule = (ids: readonly string[]) => {
+  const counts = new Map<string, number>();
+  for (const id of ids) {
+    const question = QUESTION_MAP.get(id);
+    if (!question) continue;
+    counts.set(question.moduleId, (counts.get(question.moduleId) ?? 0) + 1);
+  }
+  return counts;
+};
+
+const diagnosticCounts = countByModule(DIAGNOSTIC_QUESTION_IDS);
+const mockIds = paperQuestionIds(MOCK_PAPER);
+const mockCounts = countByModule(mockIds);
+
+const totalTiers = {
+  basic: QUESTIONS.filter((question) => question.tier === 'basic').length,
+  medium: QUESTIONS.filter((question) => question.tier === 'medium').length,
+  hard: QUESTIONS.filter((question) => question.tier === 'hard').length,
+  total: QUESTIONS.length,
+};
+const totalQuestions = QUESTIONS.length;
+const totalDiagnostic = DIAGNOSTIC_QUESTION_IDS.length;
+const totalMock = mockIds.length;
+const experimentsHard = tierCounts('experiments').hard;
+---
+
+<BaseLayout
+  title="知识地图"
+  description="高考物理八大模块知识地图：力学基础、曲线运动与万有引力、能量与动量、电场与电路、磁场与电磁感应、振动波与光、热学与近代物理、实验与规范。"
+>
+  <div class="page-shell">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="面包屑">
+        <a href={withBase('/')}>首页</a>
+        <span>/</span>
+        <span>知识地图</span>
+      </nav>
+
+      <header class="page-hero">
+        <div>
+          <span class="eyebrow">Knowledge map</span>
+          <h1>把整张卷子，<br />拆成可以逐个攻克的模块。</h1>
+          <p class="page-hero__lead">
+            八大模块不是八个孤岛。概念、模型和典型过程彼此连接。
+            先看清地图，再决定今天走哪一段。
+          </p>
+        </div>
+        <aside class="page-hero__aside">
+          <strong>{lessonEntries.length} 节微课 · {QUESTIONS.length} 道精编题</strong>
+          每个模块都有“学—练—查”的入口。建议按掌握度低的模块优先，而不是按页码顺序硬刷。
+        </aside>
+      </header>
+
+      <nav class="map-index" aria-label="模块索引">
+        {MODULES.map((module) => (
+          <a href={`#${module.id}`}>
+            <span>{module.index}</span>
+            <strong>{module.title}</strong>
+            <i aria-hidden="true">{module.glyph}</i>
+          </a>
+        ))}
+      </nav>
+
+      <div class="map-legend">
+        <span><i class="tag tag--gold">基础</i> 概念、公式、直接运算</span>
+        <span><i class="tag tag--red">中档</i> 模型、步骤、综合应用</span>
+        <span><i class="tag">压轴</i> 拆解、多过程、临界讨论</span>
+        <a href={withBase('/formulas/')}>公式速查 ↗</a>
+      </div>
+
+      <section class="map-coverage" aria-labelledby="coverage-title">
+        <div class="map-coverage__head">
+          <div>
+            <span class="eyebrow">Coverage matrix</span>
+            <h2 id="coverage-title">每个模块，在诊断和模考里都有位置</h2>
+            <p>
+              题库保证练习量，诊断保证每个模块都被测到，仿真卷保证每个模块都进入限时场景。
+              三套内容互相校验，避免“学过但没练过”或“练过但没考过”。
+            </p>
+          </div>
+          <div class="map-coverage__stamp" aria-hidden="true">
+            <strong>8/8</strong>
+            <span>模块全覆盖</span>
+          </div>
+        </div>
+
+        <div class="coverage-table-wrap">
+          <table class="coverage-table">
+            <caption class="sr-only">八大模块在微课、题库、诊断和仿真卷中的覆盖情况</caption>
+            <thead>
+              <tr>
+                <th scope="col">模块</th>
+                <th scope="col">微课</th>
+                <th scope="col">题库</th>
+                <th scope="col">基础</th>
+                <th scope="col">中档</th>
+                <th scope="col">压轴</th>
+                <th scope="col">诊断</th>
+                <th scope="col">模考</th>
+              </tr>
+            </thead>
+            <tbody>
+              {MODULES.map((module) => {
+                const counts = tierCounts(module.id);
+                return (
+                  <tr>
+                    <th scope="row">
+                      <a href={`#${module.id}`}>
+                        <span>{module.index}</span>
+                        {module.title}
+                      </a>
+                    </th>
+                    <td>{lessonsByModule.get(module.id)?.length ?? 0}</td>
+                    <td><strong>{counts.total}</strong></td>
+                    <td>{counts.basic}</td>
+                    <td>{counts.medium}</td>
+                    <td>{counts.hard}</td>
+                    <td>{diagnosticCounts.get(module.id) ?? 0}</td>
+                    <td>{mockCounts.get(module.id) ?? 0}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+            <tfoot>
+              <tr>
+                <th scope="row">合计</th>
+                <td>{lessonEntries.length}</td>
+                <td><strong>{totalQuestions}</strong></td>
+                <td>{totalTiers.basic}</td>
+                <td>{totalTiers.medium}</td>
+                <td>{totalTiers.hard}</td>
+                <td>{totalDiagnostic}</td>
+                <td>{totalMock}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+        <p class="coverage-scroll-hint">← 左右滑动表格，查看基础 / 中档 / 压轴 / 诊断 / 模考完整覆盖 →</p>
+
+        <p class="coverage-note">
+          读法：先看“压轴”一列，确认每个模块都有可拆解的压轴题；再看“诊断”和“模考”两列，
+          确认每个模块都能被检测和限时训练。诊断按基础 + 中档各 1 题覆盖每个模块。
+        </p>
+      </section>
+
+      <section class="map-prescriptions" aria-labelledby="prescriptions-title">
+        <div class="map-prescriptions__head">
+          <div>
+            <span class="eyebrow">Training prescriptions</span>
+            <h2 id="prescriptions-title">四张处方，直接开始练</h2>
+            <p>链接会自动带上模块、难度和题量参数，进入专项训练即可开始。</p>
+          </div>
+          <a class="map-prescriptions__link" href={withBase('/practice/')}>自由组题 ↗</a>
+        </div>
+        <div class="map-prescriptions__grid">
+          <a class="prescription-card prescription-card--basic" href={withBase('/practice/?tier=basic&count=10')}>
+            <span class="prescription-card__tag">处方 01</span>
+            <strong>基础清零</strong>
+            <p>10 道基础题，先把概念、公式条件和符号做稳。</p>
+            <span class="prescription-card__action">开始 10 题 ↗</span>
+          </a>
+          <a class="prescription-card prescription-card--medium" href={withBase('/practice/?tier=medium&count=10')}>
+            <span class="prescription-card__tag">处方 02</span>
+            <strong>中档稳固</strong>
+            <p>10 道中档题，重点练模型识别、步骤完整和规范表达。</p>
+            <span class="prescription-card__action">开始 10 题 ↗</span>
+          </a>
+          <a class="prescription-card prescription-card--hard" href={withBase('/practice/?tier=hard&count=all')}>
+            <span class="prescription-card__tag">处方 03</span>
+            <strong>压轴拆解</strong>
+            <p>把压轴题按“对象—过程—临界—讨论”拆开练，分段拿分。</p>
+            <span class="prescription-card__action">练全部压轴 ↗</span>
+          </a>
+          <a class="prescription-card prescription-card--quad" href={withBase('/practice/?module=experiments&tier=hard&count=all')}>
+            <span class="prescription-card__tag">处方 04</span>
+            <strong>实验与规范</strong>
+            <p>实验压轴与规范表达放在一起练，对照评分点自评。</p>
+            <span class="prescription-card__action">练 {experimentsHard || 2} 道压轴 ↗</span>
+          </a>
+        </div>
+        <p class="map-prescriptions__note">
+          不确定先补哪个模块？<a href={withBase('/diagnose/')}>用 16 题诊断定位薄弱模块 ↗</a>
+        </p>
+      </section>
+
+      <div class="map-module-list">
+        {MODULES.map((module, moduleIndex) => {
+          const lessons = lessonsByModule.get(module.id) ?? [];
+          const counts = tierCounts(module.id);
+          return (
+            <section
+              class={`map-module map-module--${moduleAccents[moduleIndex % moduleAccents.length]}`}
+              id={module.id}
+            >
+              <div class="map-module__aside">
+                <span class="map-module__index">{module.index}</span>
+                <span class="map-module__glyph" aria-hidden="true">{module.glyph}</span>
+                <span class="map-module__subtitle">{module.tagline}</span>
+              </div>
+              <div class="map-module__main">
+                <header class="map-module__head">
+                  <div>
+                    <span class="eyebrow">Module {module.index} · {module.english}</span>
+                    <h2>{module.title}</h2>
+                    <p>{module.description}</p>
+                  </div>
+                  <div class="map-module__actions">
+                    <a class="btn btn--ink btn--sm" href={withBase(`/practice/?module=${module.id}`)}>
+                      专项训练
+                    </a>
+                    <a class="btn btn--ghost btn--sm" href={withBase(`/formulas/?module=${module.id}`)}>
+                      本模块公式
+                    </a>
+                  </div>
+                </header>
+
+                <div class="map-module__topics">
+                  <span class="map-weight">高考约 {module.examWeight}</span>
+                  {module.models.map((model) => <span>{model}</span>)}
+                </div>
+
+                <div class="map-lesson-grid">
+                  {lessons.map((lesson, lessonIndex) => (
+                    <a class="map-lesson-card" href={withBase(`/lesson/${lesson.id}/`)}>
+                      <div class="map-lesson-card__top">
+                        <span>微课 {module.index}.{lessonIndex + 1}</span>
+                        <em>{lesson.data.duration} 分钟</em>
+                      </div>
+                      <h3>{lesson.data.title}</h3>
+                      <p>{lesson.data.summary}</p>
+                      <div class="map-lesson-card__tags">
+                        <span>{lesson.data.level}</span>
+                        {module.lessons[lessonIndex]?.tags.slice(0, 2).map((tag) => <span>{tag}</span>)}
+                      </div>
+                      <div class="map-lesson-card__bottom">
+                        <span>当堂 4 题</span>
+                        <i aria-hidden="true">↗</i>
+                      </div>
+                    </a>
+                  ))}
+                </div>
+
+                <footer class="map-module__footer">
+                  <div class="map-tier-bars">
+                    <div>
+                      <span>基础 {counts.basic}</span>
+                      <i><b style={`width:${counts.total ? (counts.basic / counts.total) * 100 : 0}%`}></b></i>
+                    </div>
+                    <div>
+                      <span>中档 {counts.medium}</span>
+                      <i><b style={`width:${counts.total ? (counts.medium / counts.total) * 100 : 0}%`}></b></i>
+                    </div>
+                    <div>
+                      <span>压轴 {counts.hard}</span>
+                      <i><b style={`width:${counts.total ? (counts.hard / counts.total) * 100 : 0}%`}></b></i>
+                    </div>
+                  </div>
+                  <span class="map-module__count">{counts.total} 道专项题</span>
+                </footer>
+
+                <div class="map-module__prescriptions">
+                  <span>快速处方</span>
+                  <a href={withBase(`/practice/?module=${module.id}&tier=basic&count=6`)}>
+                    基础 6 题 ↗
+                  </a>
+                  {counts.hard > 0 && (
+                    <a href={withBase(`/practice/?module=${module.id}&tier=hard&count=all`)}>
+                      压轴 {counts.hard} 题 ↗
+                    </a>
+                  )}
+                  <a href={withBase(`/practice/?module=${module.id}&type=solve&count=all`)}>
+                    解答题全部 ↗
+                  </a>
+                </div>
+              </div>
+            </section>
+          );
+        })}
+      </div>
+
+      <section class="map-cta">
+        <div>
+          <span class="eyebrow eyebrow--gold">Not sure where to start?</span>
+          <h2>先测一次，再按地图走。</h2>
+          <p>诊断会标出你当前最薄弱的模块，并给出 14 天修复顺序。</p>
+        </div>
+        <div class="btn-row">
+          <a class="btn btn--gold" href={withBase('/diagnose/')}>开始诊断</a>
+          <a class="btn btn--light" href={withBase('/progress/')}>看我的掌握度</a>
+        </div>
+      </section>
+    </div>
+  </div>
+</BaseLayout>

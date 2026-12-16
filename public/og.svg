@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-label="高考物理满分宝典">
+  <rect width="1200" height="630" fill="#f3efe4"/>
+  <rect x="0" y="0" width="1200" height="16" fill="#1f57c3"/>
+  <g opacity=".5" stroke="#d7cfbd" stroke-width="1">
+    <path d="M0 110h1200M0 170h1200M0 230h1200M0 290h1200M0 350h1200M0 410h1200M0 470h1200M0 530h1200M0 590h1200"/>
+  </g>
+  <rect x="70" y="86" width="640" height="458" rx="22" fill="#fffdf7" stroke="#d7cfbd" stroke-width="2"/>
+  <text x="110" y="142" font-family="Consolas, monospace" font-size="20" letter-spacing="4" fill="#5d6c7a">PHYSICS FULL-SCORE FIELD NOTES</text>
+  <line x1="110" y1="164" x2="670" y2="164" stroke="#12263a" stroke-width="2"/>
+  <text x="110" y="232" font-family="Noto Serif SC, Songti SC, SimSun, serif" font-size="50" font-weight="700" fill="#12263a">高考物理满分宝典</text>
+  <text x="110" y="306" font-family="Noto Serif SC, Songti SC, SimSun, serif" font-size="34" fill="#1f57c3">把会做的全做对，</text>
+  <text x="110" y="356" font-family="Noto Serif SC, Songti SC, SimSun, serif" font-size="34" fill="#1f57c3">把难的拆成会做的。</text>
+  <text x="110" y="424" font-family="Noto Sans SC, Microsoft YaHei, sans-serif" font-size="22" fill="#42596e">16 题诊断 · 16 节微课 · 64 道原创精编题</text>
+  <text x="110" y="460" font-family="Noto Sans SC, Microsoft YaHei, sans-serif" font-size="22" fill="#42596e">59 条公式 · 100 分仿真模考 · 错题间隔复习</text>
+  <g transform="translate(110, 494)">
+    <rect width="150" height="30" rx="15" fill="#e8effb"/>
+    <text x="75" y="21" text-anchor="middle" font-family="Consolas, monospace" font-size="16" fill="#18439a">DIAGNOSE · TRAIN · REVIEW</text>
+  </g>
+  <g transform="translate(940, 300) rotate(-8)">
+    <rect x="-118" y="-118" width="236" height="236" rx="18" fill="#faeae6" stroke="#c34535" stroke-width="8"/>
+    <rect x="-98" y="-98" width="196" height="196" rx="10" fill="none" stroke="#c34535" stroke-width="3"/>
+    <text x="0" y="-6" text-anchor="middle" font-family="Noto Serif SC, Songti SC, SimSun, serif" font-size="82" font-weight="700" fill="#c34535">满分</text>
+    <text x="0" y="66" text-anchor="middle" font-family="Noto Serif SC, Songti SC, SimSun, serif" font-size="46" fill="#c34535">训练</text>
+  </g>
+  <text x="1130" y="594" text-anchor="end" font-family="Consolas, monospace" font-size="18" fill="#5d6c7a">gaokao-physics-baodian</text>
+</svg>

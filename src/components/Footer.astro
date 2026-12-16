@@ -1,0 +1,58 @@
+---
+import { FOOTER_GROUPS, SITE } from '../data/site';
+import { MODULES } from '../data/modules';
+import { withBase } from '../lib/paths';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container footer-main">
+    <div class="footer-brand">
+      <div class="footer-brand-row">
+        <span class="brand-mark brand-mark--footer" aria-hidden="true">
+          <span class="brand-mark__char">满</span>
+          <span class="brand-mark__dot"></span>
+        </span>
+        <div>
+          <strong>{SITE.name}</strong>
+          <span>PHYSICS FULL-SCORE FIELD NOTES</span>
+        </div>
+      </div>
+      <p>
+        把会做的全做对，把难的拆成会做的。诊断、微课、专项、模考、错题复盘，每一步都算数。
+      </p>
+      <div class="footer-stamp" aria-hidden="true">
+        <span>满分</span>
+        <span>训练</span>
+      </div>
+    </div>
+
+    {
+      FOOTER_GROUPS.map((group) => (
+        <div class="footer-column">
+          <h2>{group.title}</h2>
+          {group.links.map((link) => (
+            <a href={withBase(link.href)}>{link.label}</a>
+          ))}
+        </div>
+      ))
+    }
+
+    <div class="footer-column footer-column--modules">
+      <h2>八大模块</h2>
+      <div class="footer-module-list">
+        {
+          MODULES.map((module) => (
+            <a href={`${withBase('/map')}#${module.id}`}>{module.title}</a>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="container footer-bottom">
+    <p>© {year} {SITE.name} · 原创精编训练内容，仅用于学习交流</p>
+    <p>站内题目为原创编写，不冒充历年真题；学习记录只保存在本机浏览器。</p>
+  </div>
+</footer>

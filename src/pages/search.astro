@@ -1,0 +1,60 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SearchApp from '../components/SearchApp';
+import { withBase } from '../lib/paths';
+---
+
+<BaseLayout
+  title="全站搜索"
+  description="搜索高考物理满分宝典中的微课、公式、题目、满分路线与学习说明。"
+>
+  <div class="page-shell search-page">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="面包屑">
+        <a href={withBase('/')}>首页</a>
+        <span>/</span>
+        <span>全站搜索</span>
+      </nav>
+
+      <header class="search-hero">
+        <span class="eyebrow">Search the field notes</span>
+        <h1>搜一个知识点，<br />找到下一步该做什么。</h1>
+        <p>
+          可以搜索“动能定理”“带电粒子”“楞次定律”“逐差法”“错题复习”等关键词，
+          结果覆盖微课正文、公式、题目与页面说明，支持多关键词同时匹配。
+        </p>
+      </header>
+
+      <SearchApp
+        indexUrl={withBase('/search-index.json')}
+        baseUrl={withBase('/')}
+        client:load
+      />
+
+      <div class="search-shortcuts">
+        <div>
+          <span class="eyebrow">Browse instead</span>
+          <h2>也可以按入口找</h2>
+        </div>
+        <div class="search-shortcut-grid">
+          <a href={withBase('/map/')}>
+            <strong>16 节核心微课</strong>
+            <span>按模块补方法与易错点 ↗</span>
+          </a>
+          <a href={withBase('/formulas/')}>
+            <strong>公式速查</strong>
+            <span>公式、适用条件与提醒 ↗</span>
+          </a>
+          <a href={withBase('/map/')}>
+            <strong>知识地图</strong>
+            <span>八大模块的微课与专项题 ↗</span>
+          </a>
+          <a href={withBase('/practice/')}>
+            <strong>专项训练</strong>
+            <span>按模块、难度和题型组题 ↗</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

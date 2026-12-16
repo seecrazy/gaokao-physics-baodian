@@ -1,0 +1,64 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PracticeApp from '../components/PracticeApp';
+import { QUESTIONS } from '../data/questions';
+import { renderQuestionViews } from '../lib/math';
+import { withBase } from '../lib/paths';
+
+const questions = renderQuestionViews(QUESTIONS);
+const basicCount = QUESTIONS.filter((question) => question.tier === 'basic').length;
+const mediumCount = QUESTIONS.filter((question) => question.tier === 'medium').length;
+const hardCount = QUESTIONS.filter((question) => question.tier === 'hard').length;
+const typeCounts = {
+  single: QUESTIONS.filter((question) => question.type === 'single').length,
+  multi: QUESTIONS.filter((question) => question.type === 'multi').length,
+  fill: QUESTIONS.filter((question) => question.type === 'fill').length,
+  solve: QUESTIONS.filter((question) => question.type === 'solve').length,
+};
+---
+
+<BaseLayout
+  title="专项训练"
+  description="按模块、难度和题型组合高考物理专项训练，单选、多选、填空自动判分，解答题按评分点自评，未满分自动进入错题本。"
+>
+  <div class="page-shell practice-page">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="面包屑">
+        <a href={withBase('/')}>首页</a>
+        <span>/</span>
+        <span>专项训练</span>
+      </nav>
+
+      <header class="page-hero">
+        <div>
+          <span class="eyebrow">Targeted practice</span>
+          <h1>别刷一整套。<br />刷你真正不稳的那一块。</h1>
+          <p class="page-hero__lead">
+            按模块、难度、题型自由组题。单选、多选、填空即时判分，多选部分给分，解答题按评分点自评。
+            未拿满分的题会自动进入错题本，按间隔复习重新出现。
+          </p>
+        </div>
+        <aside class="page-hero__aside">
+          <strong>{QUESTIONS.length} 道原创精编题 · 三种难度 · 四种题型</strong>
+          基础 {basicCount} 道 · 中档 {mediumCount} 道 · 压轴 {hardCount} 道；单选 {typeCounts.single} · 多选 {typeCounts.multi} · 填空 {typeCounts.fill} · 解答 {typeCounts.solve}。
+          所有题目为原创编写，不冒充历年真题。
+        </aside>
+      </header>
+
+      <div class="page-content-block">
+        <PracticeApp questions={questions} baseUrl={withBase('/')} client:load />
+      </div>
+
+      <div class="practice-page-notes">
+        <div class="callout">
+          <strong>一次只练一个小目标</strong>
+          <p>如果你正在补“带电粒子在磁场中的圆周运动”，就不要同时混入热学和光学。专项训练优先建立稳定模型，混合训练再练切换。</p>
+        </div>
+        <div class="callout callout--red">
+          <strong>错题要“重做”，不是“重看”</strong>
+          <p>做完题后先看自己卡在哪一步，再决定是审题、模型、规律、运算、表达还是策略问题。错因越具体，下一次越容易改。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
