@@ -23,6 +23,7 @@ export const STORAGE_KEYS = {
   progress: 'gkbaodian:progress:v1',
   mistakes: 'gkbaodian:mistakes:v1',
   mockSession: 'gkbaodian:mock-session:v1',
+  scratch: 'gkbaodian:scratch:v1',
 } as const;
 
 type StorageKey = (typeof STORAGE_KEYS)[keyof typeof STORAGE_KEYS];
@@ -203,7 +204,10 @@ export function saveDiagnostic(result: DiagnosticResult): ProgressState {
   return updateProgress((progress) => ({ ...progress, diagnostic: result }));
 }
 
-/** 模考记录按 attemptId upsert；没有 attemptId 时直接新增。最多保留 20 条。 */
+/** 模考记录最多保留的条数：覆盖 200 套试卷的完成状态并容纳常用重做记录。 */
+export const MAX_MOCK_ATTEMPTS = 500;
+
+/** 模考记录按 attemptId upsert；没有 attemptId 时直接新增。最多保留 MAX_MOCK_ATTEMPTS 条。 */
 export function recordMockAttempt(attempt: MockAttemptRecord): ProgressState {
   return updateProgress((progress) => {
     const exists = attempt.attemptId && progress.mockAttempts.some((item) => item.attemptId === attempt.attemptId);
@@ -212,7 +216,7 @@ export function recordMockAttempt(attempt: MockAttemptRecord): ProgressState {
       : progress.mockAttempts;
     return {
       ...progress,
-      mockAttempts: [attempt, ...rest].slice(0, 20),
+      mockAttempts: [attempt, ...rest].slice(0, MAX_MOCK_ATTEMPTS),
     };
   });
 }

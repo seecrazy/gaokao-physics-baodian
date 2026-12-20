@@ -221,7 +221,7 @@ export default function SearchApp({ indexUrl, baseUrl }: Props) {
             ))}
           </div>
           <p>
-            索引覆盖：{index.items.length} 条内容，包括 16 节微课正文、59 条公式、64 道原创题，以及满分路线、满分五关、四步答题法与常见问题。
+            索引覆盖：{index.items.length} 条内容，包括 16 节微课正文、59 条公式、76 道原创题，以及满分路线、满分五关、四步答题法与常见问题。
             标题命中的结果会排在前面。
           </p>
         </div>

@@ -5,7 +5,7 @@ import { QUESTIONS } from '../data/questions';
 import { FORMULAS } from '../data/formulas';
 import { MODULES, LESSONS } from '../data/modules';
 import { DIAGNOSTIC_META } from '../data/diagnostic';
-import { MOCK_PAPER, paperQuestionIds } from '../data/papers';
+import { MOCK_PAPER, PAPERS, paperQuestionIds } from '../data/papers';
 import { withBase } from '../lib/paths';
 
 const mockCount = paperQuestionIds(MOCK_PAPER).length;
@@ -95,7 +95,7 @@ const mockCount = paperQuestionIds(MOCK_PAPER).length;
               <div>
                 <h3>原创精编，不冒充真题</h3>
                 <p>
-                  当前 {QUESTIONS.length} 道精编题、1 套仿真卷与 {LESSONS.length} 节微课均为站点原创编写，标注为“原创精编”，
+                  当前 {QUESTIONS.length} 道精编题、{PAPERS.length} 套仿真卷与 {LESSONS.length} 节微课均为站点原创编写，标注为“原创精编”，
                   不声称是历年真题。它们按照新高考物理的题型结构、难度层级和常见模型设计，适合用来训练方法与节奏。
                 </p>
               </div>
@@ -182,7 +182,7 @@ const mockCount = paperQuestionIds(MOCK_PAPER).length;
             <p>
               当前版本（v1.0，2026 年 12 月）包含 {LESSONS.length} 节微课、{QUESTIONS.length} 道原创精编题、
               {FORMULAS.length} 条公式、{DIAGNOSTIC_META.questionCount} 题诊断与 14 天修复计划、间隔复习、
-              1 套 100 分制仿真卷，以及自建静态全站搜索。
+              {PAPERS.length} 套 100 分制仿真卷（含草稿纸手写演算），以及自建静态全站搜索。
             </p>
             <p class="muted">如果你想基于本项目建设自己的训练站，请保留内容来源与免责声明，并替换为你拥有使用权的题目。</p>
           </section>

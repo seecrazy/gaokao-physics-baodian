@@ -1,17 +1,20 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import MockApp from '../components/MockApp';
-import { MOCK_PAPER, paperQuestionIds } from '../data/papers';
+import { PAPERS, paperQuestionIds } from '../data/papers';
 import { getQuestions } from '../data/questions';
 import { renderQuestionViews } from '../lib/math';
 import { withBase } from '../lib/paths';
 
-const questions = renderQuestionViews(getQuestions(paperQuestionIds(MOCK_PAPER)));
+const allQuestionIds = Array.from(
+  new Set(PAPERS.flatMap((paper) => paperQuestionIds(paper))),
+);
+const questions = renderQuestionViews(getQuestions(allQuestionIds));
 ---
 
 <BaseLayout
   title="仿真模考"
-  description="100 分制、75 分钟、15 道题的原创精编高考物理仿真卷。支持倒计时、自动暂存、刷新恢复、多选部分给分与解答题评分点自评。"
+  description={`100 分制、75 分钟、15 道题的原创精编高考物理仿真卷题库，共 ${PAPERS.length} 套。支持选卷、倒计时、草稿纸自由书写、自动暂存、刷新恢复、多选部分给分与解答题评分点自评。`}
 >
   <div class="page-shell mock-page-shell">
     <div class="container">
@@ -21,7 +24,7 @@ const questions = renderQuestionViews(getQuestions(paperQuestionIds(MOCK_PAPER))
         <span>仿真模考</span>
       </nav>
       <MockApp
-        paper={MOCK_PAPER}
+        papers={PAPERS}
         questions={questions}
         baseUrl={withBase('/')}
         client:load

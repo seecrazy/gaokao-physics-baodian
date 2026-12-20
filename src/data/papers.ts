@@ -1,4 +1,6 @@
-import type { Paper } from './types';
+import { MODULES, type ModuleId } from './modules';
+import { QUESTIONS } from './questions';
+import type { Paper, PaperSection, Question } from './types';
 
 /**
  * 原创精编仿真卷（一）：参照新高考物理 100 分制 15 题结构编写。
@@ -32,7 +34,7 @@ export const MOCK_PAPER: Paper = {
       id: 'multi',
       title: '二、多项选择题',
       instruction:
-        '本题共 3 小题，每小题 6 分，共 18 分。每小题有多个选项符合题目要求。全部选对得 6 分，选对但不全得 3 分，有选错或不答得 0 分。',
+        '本题共 3 小题，每小题 6 分，共 18 分。每小题有多个选项符合题目要求。全部选对得 6 分，选对但不全得 3 分，有错选或不答得 0 分。',
       questionIds: ['m1-03', 'm4-03', 'm6-03'],
       pointsByQuestion: {
         'm1-03': 6,
@@ -65,7 +67,216 @@ export const MOCK_PAPER: Paper = {
   ],
 };
 
-export const PAPERS: Paper[] = [MOCK_PAPER];
+export const TOTAL_MOCK_PAPERS = 200;
+
+const SECTION_TITLES = {
+  single: '一、单项选择题',
+  multi: '二、多项选择题',
+  experiment: '三、实验题',
+  calculation: '四、计算题',
+} as const;
+
+const SECTION_INSTRUCTIONS = {
+  single: '本题共 7 小题，每小题 4 分，共 28 分。在每小题给出的四个选项中，只有一项符合题目要求。',
+  multi:
+    '本题共 3 小题，每小题 6 分，共 18 分。每小题有多个选项符合题目要求。全部选对得 6 分，选对但不全得 3 分，有错选或不答得 0 分。',
+  experiment: '本题共 2 小题，每小题 8 分，共 16 分。请写出必要的文字说明、公式和结果；交卷后按评分点自评。',
+  calculation:
+    '本题共 3 小题，共 38 分（10 分 + 12 分 + 16 分）。请写出必要的文字说明、原始方程和重要演算步骤，只写最后答案不得分；交卷后按评分点自评。',
+} as const;
+
+const CHINESE_DIGITS = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
+
+/** 将 1–999 的整数转为中文数字，用于仿真卷套号。 */
+export function toChineseNumber(value: number): string {
+  const n = Math.trunc(value);
+  if (!Number.isFinite(n) || n <= 0 || n > 999) return String(value);
+  if (n < 10) return CHINESE_DIGITS[n];
+  if (n === 10) return '十';
+  if (n < 20) return `十${CHINESE_DIGITS[n - 10]}`;
+  if (n < 100) {
+    const tens = Math.floor(n / 10);
+    const ones = n % 10;
+    return `${CHINESE_DIGITS[tens]}十${ones ? CHINESE_DIGITS[ones] : ''}`;
+  }
+  if (n === 100) return '一百';
+  const belowHundred = (rest: number): string =>
+    rest < 10 ? `零${CHINESE_DIGITS[rest]}` : rest < 20 ? `一${toChineseNumber(rest)}` : toChineseNumber(rest);
+  if (n < 200) return `一百${belowHundred(n - 100)}`;
+  if (n === 200) return '二百';
+  const hundreds = Math.floor(n / 100);
+  const rest = n % 100;
+  return `${CHINESE_DIGITS[hundreds]}百${rest === 0 ? '' : belowHundred(rest)}`;
+}
+
+/** 固定种子的可复现伪随机数生成器（构建期与浏览器端结果一致）。 */
+function mulberry32(seed: number): () => number {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = state;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function shuffled<T>(items: readonly T[], rand: () => number): T[] {
+  const copy = items.slice();
+  for (let index = copy.length - 1; index > 0; index -= 1) {
+    const swapIndex = Math.floor(rand() * (index + 1));
+    [copy[index], copy[swapIndex]] = [copy[swapIndex], copy[index]];
+  }
+  return copy;
+}
+
+function pickOne<T>(items: readonly T[], rand: () => number): T {
+  if (items.length === 0) throw new Error('仿真卷抽题池为空');
+  return items[Math.floor(rand() * items.length)];
+}
+
+const singlesByModule = new Map<ModuleId, Question[]>();
+const multisByModule = new Map<ModuleId, Question[]>();
+const solveByPoints = new Map<number, Question[]>();
+
+for (const module of MODULES) {
+  singlesByModule.set(
+    module.id,
+    QUESTIONS.filter((question) => question.moduleId === module.id && question.type === 'single'),
+  );
+  multisByModule.set(
+    module.id,
+    QUESTIONS.filter((question) => question.moduleId === module.id && question.type === 'multi'),
+  );
+}
+for (const question of QUESTIONS) {
+  if (question.type !== 'solve') continue;
+  const pool = solveByPoints.get(question.score) ?? [];
+  pool.push(question);
+  solveByPoints.set(question.score, pool);
+}
+
+const experimentPool = QUESTIONS.filter(
+  (question) => question.type === 'solve' && question.moduleId === 'experiments',
+);
+
+function paperSignature(questionIds: readonly string[]): string {
+  return questionIds.slice().sort().join('|');
+}
+
+function buildSections(
+  singles: Question[],
+  multis: Question[],
+  experiments: Question[],
+  q10: Question,
+  q12: Question,
+  q16: Question,
+): PaperSection[] {
+  const singleIds = singles.map((question) => question.id);
+  const multiIds = multis.map((question) => question.id);
+  const experimentIds = experiments.map((question) => question.id);
+  const calculationIds = [q10.id, q12.id, q16.id];
+  const pointsBy = (pairs: Array<[string, number]>): Record<string, number> =>
+    Object.fromEntries(pairs);
+  return [
+    {
+      id: 'single',
+      title: SECTION_TITLES.single,
+      instruction: SECTION_INSTRUCTIONS.single,
+      questionIds: singleIds,
+      pointsByQuestion: pointsBy(singleIds.map((id) => [id, 4])),
+    },
+    {
+      id: 'multi',
+      title: SECTION_TITLES.multi,
+      instruction: SECTION_INSTRUCTIONS.multi,
+      questionIds: multiIds,
+      pointsByQuestion: pointsBy(multiIds.map((id) => [id, 6])),
+    },
+    {
+      id: 'experiment',
+      title: SECTION_TITLES.experiment,
+      instruction: SECTION_INSTRUCTIONS.experiment,
+      questionIds: experimentIds,
+      pointsByQuestion: pointsBy(experimentIds.map((id) => [id, 8])),
+    },
+    {
+      id: 'calculation',
+      title: SECTION_TITLES.calculation,
+      instruction: SECTION_INSTRUCTIONS.calculation,
+      questionIds: calculationIds,
+      pointsByQuestion: pointsBy([
+        [q10.id, 10],
+        [q12.id, 12],
+        [q16.id, 16],
+      ]),
+    },
+  ];
+}
+
+function generatePaper(number: number, usedSignatures: Set<string>): Paper {
+  const moduleIds = MODULES.map((module) => module.id);
+  const excludedModule = moduleIds[(number - 1) % moduleIds.length];
+  const otherModules = moduleIds.filter((id) => id !== excludedModule);
+
+  for (let attempt = 0; attempt < 1000; attempt += 1) {
+    const rand = mulberry32(
+      (0x9e3779b9 ^ Math.imul(number, 2654435761) ^ Math.imul(attempt + 1, 40503)) >>> 0,
+    );
+
+    // 单选：覆盖 7 个不同模块（轮流轮空一个模块），保证单卷内不重复。
+    const singles = shuffled(otherModules, rand).map((moduleId) =>
+      pickOne(singlesByModule.get(moduleId) ?? [], rand),
+    );
+
+    // 多选：必须覆盖轮空的模块，使整卷覆盖八个模块；再取 2 个不同模块。
+    const extraMultiModules = shuffled(otherModules, rand).slice(0, 2);
+    const multiModules = shuffled([excludedModule, ...extraMultiModules], rand);
+    const multis = multiModules.map((moduleId) => pickOne(multisByModule.get(moduleId) ?? [], rand));
+
+    // 实验：从实验题库中抽 2 道不同的题。
+    const experiments = shuffled(experimentPool, rand).slice(0, 2);
+
+    // 计算：10 / 12 / 16 分各一道，尽量来自不同模块。
+    const pool16 = solveByPoints.get(16) ?? [];
+    const pool12 = solveByPoints.get(12) ?? [];
+    const pool10 = solveByPoints.get(10) ?? [];
+    const q16 = pickOne(pool16, rand);
+    const pool12Distinct = pool12.filter((question) => question.moduleId !== q16.moduleId);
+    const q12 = pickOne(pool12Distinct.length > 0 ? pool12Distinct : pool12, rand);
+    const usedCalcModules = new Set<ModuleId>([q16.moduleId, q12.moduleId]);
+    const pool10Distinct = pool10.filter((question) => !usedCalcModules.has(question.moduleId));
+    const q10 = pickOne(pool10Distinct.length > 0 ? pool10Distinct : pool10, rand);
+
+    const sections = buildSections(singles, multis, experiments, q10, q12, q16);
+    const ids = sections.flatMap((section) => section.questionIds);
+    const signature = paperSignature(ids);
+    if (usedSignatures.has(signature)) continue;
+    usedSignatures.add(signature);
+
+    return {
+      id: `mock-paper-${String(number).padStart(3, '0')}`,
+      title: `高考物理满分仿真卷（${toChineseNumber(number)}）`,
+      subtitle: `100 分 · 75 分钟 · 原创精编 · 第 ${number} 套`,
+      durationMinutes: MOCK_PAPER.durationMinutes,
+      totalScore: MOCK_PAPER.totalScore,
+      intro: MOCK_PAPER.intro,
+      sections,
+    };
+  }
+  throw new Error(`无法为第 ${number} 套仿真卷生成不重复的组合`);
+}
+
+function buildPapers(): Paper[] {
+  const papers: Paper[] = [MOCK_PAPER];
+  const usedSignatures = new Set<string>([paperSignature(paperQuestionIds(MOCK_PAPER))]);
+  for (let number = 2; number <= TOTAL_MOCK_PAPERS; number += 1) {
+    papers.push(generatePaper(number, usedSignatures));
+  }
+  return papers;
+}
+
+export const PAPERS: Paper[] = buildPapers();
 
 export function paperQuestionIds(paper: Paper): string[] {
   return paper.sections.flatMap((section) => section.questionIds);

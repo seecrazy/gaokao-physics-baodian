@@ -170,4 +170,28 @@ export const magnetismQuestions: Question[] = [
     ],
     source: '原创精编',
   },
+  {
+    id: 'm5-09',
+    moduleId: 'magnetism',
+    lessonId: 'induction-ac',
+    tier: 'medium',
+    type: 'multi',
+    difficulty: 2,
+    stem: '一理想变压器原、副线圈匝数之比为 $10:1$，原线圈两端输入电压 $u=220\\sqrt2\\sin 100\\pi t\\,\\mathrm{(V)}$，副线圈接阻值 $R=11\\,\\Omega$ 的定值电阻。下列说法正确的是（　　）',
+    options: [
+      '副线圈输出电压的有效值为 $22\\sqrt2\\,\\mathrm{V}$',
+      '副线圈输出电压的频率为 $50\\,\\mathrm{Hz}$',
+      '电阻 $R$ 消耗的电功率为 $44\\,\\mathrm{W}$',
+      '原线圈中的电流有效值为 $0.2\\,\\mathrm{A}$',
+    ],
+    correctIndices: [1, 2, 3],
+    answer: 'BCD',
+    score: 6,
+    estimatedSeconds: 100,
+    hint: '先由输入电压瞬时值表达式读出最大值、角频率和有效值；理想变压器 $\\frac{U_1}{U_2}=\\frac{n_1}{n_2}$，输入功率等于输出功率。',
+    solution:
+      '由 $u=220\\sqrt2\\sin100\\pi t\\,\\mathrm{(V)}$ 可知，原线圈电压最大值 $U_{1m}=220\\sqrt2\\,\\mathrm{V}$，有效值 $U_1=\\frac{U_{1m}}{\\sqrt2}=220\\,\\mathrm{V}$；角频率 $\\omega=100\\pi\\,\\mathrm{rad/s}$，频率 $f=\\frac{\\omega}{2\\pi}=50\\,\\mathrm{Hz}$。变压器不改变频率，副线圈频率也为 $50\\,\\mathrm{Hz}$，B 正确。\n\n由 $\\frac{U_1}{U_2}=\\frac{n_1}{n_2}=\\frac{10}{1}$，得副线圈电压有效值 $U_2=22\\,\\mathrm{V}$，不是 $22\\sqrt2\\,\\mathrm{V}$，A 错误。\n\n电阻消耗的电功率 $P=\\frac{U_2^2}{R}=\\frac{22^2}{11}\\,\\mathrm{W}=44\\,\\mathrm{W}$，C 正确。\n\n理想变压器输入功率等于输出功率，$P_1=P=44\\,\\mathrm{W}$，原线圈电流有效值 $I_1=\\frac{P_1}{U_1}=\\frac{44}{220}\\,\\mathrm{A}=0.2\\,\\mathrm{A}$，D 正确。',
+    commonMistake: '把最大值 $220\\sqrt2\\,\\mathrm{V}$ 直接当作有效值代入匝数比；或求原线圈电流时忘记用 $P=UI$，误用匝数比与副线圈电流反推时算错。',
+    source: '原创精编',
+  },
 ];

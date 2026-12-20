@@ -12,6 +12,8 @@ import {
   saveMockSession,
 } from '../lib/storage';
 import type { MockResponses, MockSession } from '../lib/types';
+import { useProgress } from './hooks';
+import ScratchPad from './ScratchPad';
 import {
   ChoiceOptions,
   FillAnswer,
@@ -21,10 +23,12 @@ import {
 } from './question/QuestionParts';
 
 interface Props {
-  paper: Paper;
+  papers: Paper[];
   questions: QuestionView[];
   baseUrl: string;
 }
+
+const LIBRARY_PAGE_SIZE = 12;
 
 type Stage = 'intro' | 'exam' | 'grading' | 'report';
 
@@ -57,7 +61,13 @@ function elapsedSessionSeconds(startedAt: string, endedAt: Date = new Date()): n
   return Math.max(0, Math.round((endedAt.getTime() - start) / 1000));
 }
 
-export default function MockApp({ paper, questions, baseUrl }: Props) {
+export default function MockApp({ papers, questions, baseUrl }: Props) {
+  const { progress } = useProgress();
+  const [activePaperId, setActivePaperId] = useState(() => papers[0]?.id ?? '');
+  const paper = useMemo(
+    () => papers.find((item) => item.id === activePaperId) ?? papers[0],
+    [papers, activePaperId],
+  );
   const entries = useMemo(() => paperEntries(paper), [paper]);
   const questionMap = useMemo(
     () => new Map(questions.map((question) => [question.id, question])),
@@ -66,15 +76,34 @@ export default function MockApp({ paper, questions, baseUrl }: Props) {
   const [stage, setStage] = useState<Stage>('intro');
   const [session, setSession] = useState<MockSession | null>(null);
   const [savedSession, setSavedSession] = useState<MockSession | null>(null);
+  const [openSession, setOpenSession] = useState<MockSession | null>(null);
   const [remaining, setRemaining] = useState(paper.durationMinutes * 60);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [confirmSubmit, setConfirmSubmit] = useState(false);
   const [confirmRestart, setConfirmRestart] = useState(false);
   const [checks, setChecks] = useState<Record<string, number[]>>({});
   const [hydrated, setHydrated] = useState(false);
+  const [libraryQuery, setLibraryQuery] = useState('');
+  const [libraryFilter, setLibraryFilter] = useState<'all' | 'undone' | 'done'>('all');
+  const [libraryPage, setLibraryPage] = useState(1);
+
+  // 支持通过 ?paper=<id> 直接打开某一套仿真卷。
+  useEffect(() => {
+    try {
+      const fromUrl = new URLSearchParams(window.location.search).get('paper');
+      if (fromUrl && papers.some((item) => item.id === fromUrl)) setActivePaperId(fromUrl);
+    } catch {
+      // ignore malformed URL
+    }
+    const loaded = loadMockSession();
+    setOpenSession(loaded && !loaded.submitted ? loaded : null);
+  }, [papers]);
 
   useEffect(() => {
     const loaded = loadMockSession();
+    setOpenSession(loaded && !loaded.submitted ? loaded : null);
+    setConfirmRestart(false);
+    setConfirmSubmit(false);
     if (loaded && loaded.paperId === paper.id) {
       setSavedSession(loaded);
       setChecks(loaded.selfChecks ?? {});
@@ -84,10 +113,20 @@ export default function MockApp({ paper, questions, baseUrl }: Props) {
       if (loaded.submitted) {
         setSession(loaded);
         setStage(loaded.attemptSaved ? 'report' : 'grading');
+      } else {
+        setSession(null);
+        setStage('intro');
       }
+    } else {
+      setSavedSession(null);
+      setSession(null);
+      setChecks({});
+      setRemaining(paper.durationMinutes * 60);
+      setCurrentIndex(0);
+      setStage('intro');
     }
     setHydrated(true);
-  }, [paper.id]);
+  }, [paper.id, paper.durationMinutes]);
 
   useEffect(() => {
     if (stage !== 'exam' || !session) return;
@@ -112,6 +151,7 @@ export default function MockApp({ paper, questions, baseUrl }: Props) {
     };
     setSession(next);
     saveMockSession(next);
+    setOpenSession(null);
     setConfirmSubmit(false);
     setStage('grading');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -121,7 +161,48 @@ export default function MockApp({ paper, questions, baseUrl }: Props) {
   const persist = (next: MockSession) => {
     setSession(next);
     saveMockSession(next);
+    setOpenSession(next.submitted ? null : next);
   };
+
+  const bestByPaper = useMemo(() => {
+    const map = new Map<string, { percent: number; total: number; maxScore: number }>();
+    for (const attempt of progress?.mockAttempts ?? []) {
+      const previous = map.get(attempt.paperId);
+      if (!previous || attempt.percent > previous.percent) {
+        map.set(attempt.paperId, {
+          percent: attempt.percent,
+          total: attempt.score,
+          maxScore: attempt.maxScore,
+        });
+      }
+    }
+    return map;
+  }, [progress]);
+
+  const libraryItems = useMemo(
+    () => papers.map((item, index) => ({ paper: item, number: index + 1 })),
+    [papers],
+  );
+  const normalizedQuery = libraryQuery.replace(/\s+/g, '').toLowerCase();
+  const filteredLibrary = useMemo(
+    () =>
+      libraryItems.filter(({ paper: item, number }) => {
+        const solved = bestByPaper.has(item.id);
+        if (libraryFilter === 'done' && !solved) return false;
+        if (libraryFilter === 'undone' && solved) return false;
+        if (!normalizedQuery) return true;
+        const haystack = `${number}第${number}套${item.title}${item.id}`.toLowerCase();
+        return haystack.includes(normalizedQuery);
+      }),
+    [libraryItems, libraryFilter, normalizedQuery, bestByPaper],
+  );
+  const libraryTotalPages = Math.max(1, Math.ceil(filteredLibrary.length / LIBRARY_PAGE_SIZE));
+  const librarySafePage = Math.min(libraryPage, libraryTotalPages);
+  const libraryPageItems = filteredLibrary.slice(
+    (librarySafePage - 1) * LIBRARY_PAGE_SIZE,
+    librarySafePage * LIBRARY_PAGE_SIZE,
+  );
+  const donePaperCount = papers.filter((item) => bestByPaper.has(item.id)).length;
 
   const beginNewPaper = () => {
     const now = new Date();
@@ -137,6 +218,7 @@ export default function MockApp({ paper, questions, baseUrl }: Props) {
       submitted: false,
     };
     saveMockSession(next);
+    setOpenSession(next);
     setSavedSession(null);
     setSession(next);
     setChecks({});
@@ -148,12 +230,46 @@ export default function MockApp({ paper, questions, baseUrl }: Props) {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const conflictPaper =
+    openSession && !openSession.submitted && openSession.paperId !== paper.id
+      ? papers.find((item) => item.id === openSession.paperId)
+      : undefined;
+
   const startPaper = () => {
     if (savedSession && !savedSession.submitted) {
       setConfirmRestart(true);
       return;
     }
+    if (conflictPaper) {
+      setConfirmRestart(true);
+      return;
+    }
     beginNewPaper();
+  };
+
+  const selectPaper = (nextId: string) => {
+    if (nextId === paper.id || !papers.some((item) => item.id === nextId)) return;
+    setActivePaperId(nextId);
+    setConfirmRestart(false);
+    setConfirmSubmit(false);
+    setCurrentIndex(0);
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set('paper', nextId);
+      window.history.replaceState(null, '', url.toString());
+    } catch {
+      // history API 不可用时仍可切换试卷。
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const pickRandomPaper = () => {
+    const undone = papers.filter((item) => item.id !== paper.id && !bestByPaper.has(item.id));
+    const fallback = papers.filter((item) => item.id !== paper.id);
+    const pool = undone.length > 0 ? undone : fallback;
+    if (pool.length === 0) return;
+    const next = pool[Math.floor(Math.random() * pool.length)];
+    selectPaper(next.id);
   };
 
   const resumePaper = () => {
@@ -277,6 +393,7 @@ export default function MockApp({ paper, questions, baseUrl }: Props) {
 
   const restart = () => {
     clearMockSession();
+    setOpenSession(null);
     setSession(null);
     setSavedSession(null);
     setChecks({});
@@ -293,7 +410,9 @@ export default function MockApp({ paper, questions, baseUrl }: Props) {
   }
 
   if (stage === 'intro') {
+    const currentPaperNumber = papers.findIndex((item) => item.id === paper.id) + 1;
     return (
+      <>
       <div className="mock-intro">
         <section className="mock-paper-cover paper-card">
           <div className="mock-cover-stripe" aria-hidden="true"></div>
@@ -378,15 +497,23 @@ export default function MockApp({ paper, questions, baseUrl }: Props) {
           {confirmRestart && (
             <div className="mock-confirm mock-confirm--inline" role="dialog" aria-modal="true" aria-label="确认重新开始">
               <div className="mock-confirm__card">
-                <span className="eyebrow">Restart paper</span>
-                <h2>重新开始会清空上次未完成的作答</h2>
-                <p>计时会从 75:00 重新开始，之前的答案无法恢复。确定要重新开始吗？</p>
+                <span className="eyebrow">{conflictPaper ? 'Switch paper' : 'Restart paper'}</span>
+                <h2>
+                  {conflictPaper
+                    ? '另一套试卷尚未交卷，继续将覆盖上次作答'
+                    : '重新开始会清空上次未完成的作答'}
+                </h2>
+                <p>
+                  {conflictPaper
+                    ? `「${conflictPaper.title}」还有未交卷的作答与计时，开始本套会覆盖它。确定继续吗？`
+                    : '计时会从 75:00 重新开始，之前的答案无法恢复。确定要重新开始吗？'}
+                </p>
                 <div className="btn-row">
                   <button type="button" className="btn btn--ghost" onClick={() => setConfirmRestart(false)}>
                     保留上次作答
                   </button>
                   <button type="button" className="btn btn--red" onClick={beginNewPaper}>
-                    确认重新开始
+                    {conflictPaper ? '覆盖并开始本套' : '确认重新开始'}
                   </button>
                 </div>
               </div>
@@ -399,7 +526,7 @@ export default function MockApp({ paper, questions, baseUrl }: Props) {
             <span className="eyebrow eyebrow--gold">Before you start</span>
             <h2>把这次当成一次真实考试</h2>
             <ul className="check-list">
-              <li>准备好草稿纸、直尺和笔，关闭消息提醒。</li>
+              <li>准备好直尺和笔，可打开页面右下角的站内草稿纸自由演算，并关闭消息提醒。</li>
               <li>先易后难，单题卡住超过 3 分钟先跳过。</li>
               <li>最后留 5 分钟检查填涂、符号、单位和临界讨论。</li>
               <li>自评解答题时按评分点逐条给分，不要凭感觉放水。</li>
@@ -425,6 +552,134 @@ export default function MockApp({ paper, questions, baseUrl }: Props) {
           </div>
         </aside>
       </div>
+
+      <section className="mock-library panel" aria-label="仿真卷题库">
+        <div className="mock-library__head">
+          <div>
+            <span className="eyebrow">Mock paper bank</span>
+            <h2>仿真卷题库 · {papers.length} 套</h2>
+            <p>
+              每套均为 100 分 / 75 分钟 / 15 题结构，覆盖八大模块。已完成{' '}
+              <strong>{donePaperCount}</strong> / {papers.length} 套，成绩按本机记录自动标记。
+            </p>
+          </div>
+          <div className="mock-library__actions">
+            <span className="mock-library__current">当前：第 {currentPaperNumber} 套</span>
+            <button type="button" className="btn btn--ink btn--sm" onClick={pickRandomPaper}>
+              随机一套
+              <span className="btn-arrow" aria-hidden="true">↗</span>
+            </button>
+          </div>
+        </div>
+
+        <div className="mock-library__controls">
+          <label className="mock-library__search">
+            <span className="field-label">按套号或名称查找</span>
+            <input
+              type="search"
+              className="field-input"
+              value={libraryQuery}
+              onChange={(event) => {
+                setLibraryQuery(event.target.value);
+                setLibraryPage(1);
+              }}
+              placeholder="例如 37 / 第一百 / mock-paper-037"
+            />
+          </label>
+          <div className="segmented mock-library__filter" role="group" aria-label="按完成状态筛选">
+            {(
+              [
+                ['all', '全部'],
+                ['undone', '未完成'],
+                ['done', '已完成'],
+              ] as const
+            ).map(([key, text]) => (
+              <button
+                key={key}
+                type="button"
+                aria-pressed={libraryFilter === key}
+                className={libraryFilter === key ? 'is-active' : ''}
+                onClick={() => {
+                  setLibraryFilter(key);
+                  setLibraryPage(1);
+                }}
+              >
+                {text}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {libraryPageItems.length === 0 ? (
+          <div className="mock-library__empty">
+            <p>没有符合条件的仿真卷，换一个套号或清除筛选。</p>
+            <button
+              type="button"
+              className="btn btn--ghost btn--sm"
+              onClick={() => {
+                setLibraryQuery('');
+                setLibraryFilter('all');
+                setLibraryPage(1);
+              }}
+            >
+              清除筛选
+            </button>
+          </div>
+        ) : (
+          <ul className="mock-library__grid">
+            {libraryPageItems.map(({ paper: item, number }) => {
+              const best = bestByPaper.get(item.id);
+              const isCurrent = item.id === paper.id;
+              const isOpen = openSession?.paperId === item.id && !openSession.submitted;
+              return (
+                <li key={item.id}>
+                  <button
+                    type="button"
+                    className={`mock-library__card${isCurrent ? ' is-current' : ''}${
+                      best ? ' is-done' : ''
+                    }`}
+                    onClick={() => selectPaper(item.id)}
+                    aria-pressed={isCurrent}
+                    aria-label={`第 ${number} 套，${item.title}${
+                      best ? `，已完成最高 ${best.percent}%` : isOpen ? '，有未交卷作答' : '，未作答'
+                    }`}
+                  >
+                    <span className="mock-library__num">第 {number} 套</span>
+                    <strong>{item.title}</strong>
+                    <span className="mock-library__meta">{item.subtitle}</span>
+                    <span className="mock-library__state">
+                      {best ? `已完成 · 最高 ${best.percent}%` : isOpen ? '未交卷 · 可继续' : '未作答'}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+
+        <div className="mock-library__pager" role="navigation" aria-label="仿真卷分页">
+          <button
+            type="button"
+            className="btn btn--ghost btn--sm"
+            onClick={() => setLibraryPage((value) => Math.max(1, value - 1))}
+            disabled={librarySafePage <= 1}
+          >
+            上一页
+          </button>
+          <span>
+            第 {librarySafePage} / {libraryTotalPages} 页 · 共 {filteredLibrary.length} 套
+          </span>
+          <button
+            type="button"
+            className="btn btn--ghost btn--sm"
+            onClick={() => setLibraryPage((value) => Math.min(libraryTotalPages, value + 1))}
+            disabled={librarySafePage >= libraryTotalPages}
+          >
+            下一页
+          </button>
+        </div>
+      </section>
+      </>
     );
   }
 
@@ -635,6 +890,7 @@ export default function MockApp({ paper, questions, baseUrl }: Props) {
             <p className="form-note">离开页面不会停止计时；可随时回来继续。</p>
           </aside>
         </div>
+        <ScratchPad storageKey={`mock:${session.attemptId}`} label="草稿纸" />
       </div>
     );
   }
@@ -778,7 +1034,7 @@ export default function MockApp({ paper, questions, baseUrl }: Props) {
             </p>
             <div className="btn-row">
               <button type="button" className="btn btn--ink" onClick={restart}>
-                再模考一次
+                返回试卷库
               </button>
               <a className="btn btn--ghost" href={joinUrl(baseUrl, 'review/')}>
                 去错题本

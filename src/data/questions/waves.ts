@@ -162,4 +162,28 @@ export const wavesQuestions: Question[] = [
     ],
     source: '原创精编',
   },
+  {
+    id: 'm6-09',
+    moduleId: 'waves-optics',
+    lessonId: 'optics-light',
+    tier: 'medium',
+    type: 'multi',
+    difficulty: 2,
+    stem: '关于光的干涉、衍射、偏振与折射，下列说法正确的是（　　）',
+    options: [
+      '光的偏振现象说明光是一种纵波',
+      '单缝衍射中，狭缝越窄，中央亮条纹越宽',
+      '肥皂泡表面彩色条纹是薄膜前后表面反射光叠加形成的',
+      '一束单色光从空气射入水中后，频率不变，波长变短',
+    ],
+    correctIndices: [1, 2, 3],
+    answer: 'BCD',
+    score: 6,
+    estimatedSeconds: 100,
+    hint: '偏振是横波独有的特性；单缝衍射条纹宽度与缝宽有关；薄膜干涉来自两列反射光的叠加；光由空气进入水中，频率由光源决定，波速和波长减小。',
+    solution:
+      '光的偏振现象说明光是一种横波，A 错误。\n\n单缝衍射中，狭缝越窄，衍射现象越明显，中央亮条纹越宽，B 正确。\n\n肥皂泡表面彩色条纹是光在薄膜前后表面反射后形成的两列相干光叠加产生的薄膜干涉现象，C 正确。\n\n光从空气射入水中时，频率由光源决定，保持不变；光在水中的传播速度 $v=\\frac cn$ 小于空气中的速度，由 $\\lambda=\\frac vf$ 可知波长变短，D 正确。',
+    commonMistake: '把偏振现象当作纵波的证据；或认为光进入水中后频率减小、波长不变。',
+    source: '原创精编',
+  },
 ];

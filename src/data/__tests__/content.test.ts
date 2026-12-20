@@ -170,43 +170,74 @@ describe('MDX 微课与元数据一致', () => {
   });
 });
 
-describe('64 道原创精编题', () => {
+describe('76 道原创精编题', () => {
   it('总量、唯一性与模块/微课分布', () => {
-    expect(QUESTIONS).toHaveLength(64);
-    expect(QUESTION_MAP.size).toBe(64);
-    expect(new Set(QUESTIONS.map((q) => q.id)).size).toBe(64);
+    expect(QUESTIONS).toHaveLength(76);
+    expect(QUESTION_MAP.size).toBe(76);
+    expect(new Set(QUESTIONS.map((q) => q.id)).size).toBe(76);
     expect(QUESTIONS.every((q) => q.source === '原创精编')).toBe(true);
 
+    const expectedByModule: Record<
+      ModuleId,
+      { total: number; basic: number; medium: number; hard: number; single: number; fill: number; multi: number; solve: number }
+    > = {
+      mechanics: { total: 10, basic: 3, medium: 4, hard: 3, single: 3, fill: 2, multi: 2, solve: 3 },
+      curvilinear: { total: 9, basic: 3, medium: 3, hard: 3, single: 3, fill: 2, multi: 1, solve: 3 },
+      'energy-momentum': { total: 10, basic: 3, medium: 4, hard: 3, single: 3, fill: 2, multi: 2, solve: 3 },
+      electricity: { total: 9, basic: 3, medium: 4, hard: 2, single: 3, fill: 2, multi: 2, solve: 2 },
+      magnetism: { total: 9, basic: 3, medium: 4, hard: 2, single: 3, fill: 2, multi: 2, solve: 2 },
+      'waves-optics': { total: 9, basic: 3, medium: 4, hard: 2, single: 3, fill: 2, multi: 2, solve: 2 },
+      'thermal-modern': { total: 8, basic: 3, medium: 3, hard: 2, single: 3, fill: 2, multi: 1, solve: 2 },
+      experiments: { total: 12, basic: 3, medium: 3, hard: 6, single: 3, fill: 2, multi: 1, solve: 6 },
+    };
+
     for (const module of MODULES) {
+      const expected = expectedByModule[module.id];
       const byModule = questionsByModule(module.id);
-      expect(byModule, module.id).toHaveLength(8);
-      expect(byModule.filter((q) => q.tier === 'basic')).toHaveLength(3);
-      expect(byModule.filter((q) => q.tier === 'medium')).toHaveLength(3);
-      expect(byModule.filter((q) => q.tier === 'hard')).toHaveLength(2);
-      expect(byModule.filter((q) => q.type === 'single')).toHaveLength(3);
-      expect(byModule.filter((q) => q.type === 'fill')).toHaveLength(2);
-      expect(byModule.filter((q) => q.type === 'multi')).toHaveLength(1);
-      expect(byModule.filter((q) => q.type === 'solve')).toHaveLength(2);
+      expect(byModule, module.id).toHaveLength(expected.total);
+      expect(byModule.filter((q) => q.tier === 'basic'), module.id).toHaveLength(expected.basic);
+      expect(byModule.filter((q) => q.tier === 'medium'), module.id).toHaveLength(expected.medium);
+      expect(byModule.filter((q) => q.tier === 'hard'), module.id).toHaveLength(expected.hard);
+      expect(byModule.filter((q) => q.type === 'single'), module.id).toHaveLength(expected.single);
+      expect(byModule.filter((q) => q.type === 'fill'), module.id).toHaveLength(expected.fill);
+      expect(byModule.filter((q) => q.type === 'multi'), module.id).toHaveLength(expected.multi);
+      expect(byModule.filter((q) => q.type === 'solve'), module.id).toHaveLength(expected.solve);
+      expect(module.lessons.reduce((sum, lesson) => sum + questionsByLesson(lesson.slug).length, 0)).toBe(
+        expected.total,
+      );
       for (const lesson of module.lessons) {
-        expect(questionsByLesson(lesson.slug), lesson.slug).toHaveLength(4);
+        expect(questionsByLesson(lesson.slug).length, lesson.slug).toBeGreaterThanOrEqual(4);
       }
     }
 
     expect(questionsByTier('basic')).toHaveLength(24);
-    expect(questionsByTier('medium')).toHaveLength(24);
-    expect(questionsByTier('hard')).toHaveLength(16);
+    expect(questionsByTier('medium')).toHaveLength(29);
+    expect(questionsByTier('hard')).toHaveLength(23);
     expect(questionsByType('single')).toHaveLength(24);
-    expect(questionsByType('multi')).toHaveLength(8);
+    expect(questionsByType('multi')).toHaveLength(13);
     expect(questionsByType('fill')).toHaveLength(16);
-    expect(questionsByType('solve')).toHaveLength(16);
+    expect(questionsByType('solve')).toHaveLength(23);
   });
 
   it('ID 前缀、题号连续且每题绑定到同模块微课', () => {
+    const expectedCounts: Record<ModuleId, number> = {
+      mechanics: 10,
+      curvilinear: 9,
+      'energy-momentum': 10,
+      electricity: 9,
+      magnetism: 9,
+      'waves-optics': 9,
+      'thermal-modern': 8,
+      experiments: 12,
+    };
     for (const module of MODULES) {
       const prefix = expectedPrefix(module.id);
       const ids = questionsByModule(module.id).map((q) => q.id).sort();
       expect(ids).toEqual(
-        Array.from({ length: 8 }, (_, index) => `${prefix}${String(index + 1).padStart(2, '0')}`),
+        Array.from(
+          { length: expectedCounts[module.id] },
+          (_, index) => `${prefix}${String(index + 1).padStart(2, '0')}`,
+        ),
       );
       for (const q of questionsByModule(module.id)) {
         expect(q.id.startsWith(prefix)).toBe(true);
@@ -345,8 +376,11 @@ describe('满分诊断抽题', () => {
 });
 
 describe('仿真模考卷', () => {
-  it('PAPERS 包含一套 100 分、75 分钟、15 题的原创卷', () => {
-    expect(PAPERS).toHaveLength(1);
+  it('PAPERS 包含 200 套 100 分、75 分钟、15 题的原创卷', () => {
+    expect(PAPERS).toHaveLength(200);
+    expect(PAPERS[0]).toBe(MOCK_PAPER);
+    expect(new Set(PAPERS.map((paper) => paper.id)).size).toBe(200);
+    expect(new Set(PAPERS.map((paper) => paper.title)).size).toBe(200);
     expect(MOCK_PAPER.totalScore).toBe(100);
     expect(MOCK_PAPER.durationMinutes).toBe(75);
     const ids = paperQuestionIds(MOCK_PAPER);
@@ -354,6 +388,55 @@ describe('仿真模考卷', () => {
     expect(new Set(ids).size).toBe(15);
     expect(validatePaper(MOCK_PAPER, QUESTIONS)).toEqual([]);
     expect(ids.reduce((sum, id) => sum + paperPoints(MOCK_PAPER, id), 0)).toBe(100);
+  });
+
+  it('每套试卷的题量、题型、赋分与模块覆盖均合规，且卷内不重复', () => {
+    const signatures = new Set<string>();
+    for (const [index, paper] of PAPERS.entries()) {
+      const label = `第 ${index + 1} 套 ${paper.id}`;
+      expect(paper.totalScore, label).toBe(100);
+      expect(paper.durationMinutes, label).toBe(75);
+      expect(validatePaper(paper, QUESTIONS), label).toEqual([]);
+
+      const sections = paper.sections;
+      expect(sections.map((section) => section.id), label).toEqual([
+        'single',
+        'multi',
+        'experiment',
+        'calculation',
+      ]);
+      expect(sections.map((section) => section.questionIds.length), label).toEqual([7, 3, 2, 3]);
+
+      const ids = paperQuestionIds(paper);
+      expect(ids, label).toHaveLength(15);
+      expect(new Set(ids).size, label).toBe(15);
+      const signature = ids.slice().sort().join('|');
+      expect(signatures.has(signature), `${label} 与之前试卷题目集合重复`).toBe(false);
+      signatures.add(signature);
+
+      const questions = ids.map((id) => getQuestion(id));
+      expect(new Set(questions.map((question) => question.moduleId)).size, label).toBe(8);
+
+      const [single, multi, experiment, calculation] = sections;
+      expect(single.questionIds.every((id) => getQuestion(id).type === 'single'), label).toBe(true);
+      expect(multi.questionIds.every((id) => getQuestion(id).type === 'multi'), label).toBe(true);
+      expect(experiment.questionIds.every((id) => getQuestion(id).type === 'solve'), label).toBe(true);
+      expect(calculation.questionIds.every((id) => getQuestion(id).type === 'solve'), label).toBe(true);
+
+      expect(single.questionIds.map((id) => paperPoints(paper, id)), label).toEqual([4, 4, 4, 4, 4, 4, 4]);
+      expect(multi.questionIds.map((id) => paperPoints(paper, id)), label).toEqual([6, 6, 6]);
+      expect(experiment.questionIds.map((id) => paperPoints(paper, id)), label).toEqual([8, 8]);
+      expect(calculation.questionIds.map((id) => paperPoints(paper, id)), label).toEqual([10, 12, 16]);
+
+      let total = 0;
+      for (const question of questions) {
+        const points = paperPoints(paper, question.id);
+        expect(points, `${label} ${question.id}`).toBeGreaterThan(0);
+        expect(points, `${label} ${question.id}`).toBe(question.score);
+        total += points;
+      }
+      expect(total, label).toBe(100);
+    }
   });
 
   it('四类大题题量、题型与分值结构正确', () => {
@@ -407,9 +490,9 @@ describe('站内静态搜索索引（真实内容）', () => {
     const byCategory = (category: string) => index.items.filter((item) => item.category === category);
     expect(byCategory('lesson')).toHaveLength(16);
     expect(byCategory('formula')).toHaveLength(59);
-    expect(byCategory('question')).toHaveLength(64);
+    expect(byCategory('question')).toHaveLength(76);
     expect(byCategory('page').length).toBeGreaterThanOrEqual(30);
-    expect(index.items).toHaveLength(16 + 59 + 64 + byCategory('page').length);
+    expect(index.items).toHaveLength(16 + 59 + 76 + byCategory('page').length);
   });
 
   it('微课、公式、题目条目携带正确链接', () => {

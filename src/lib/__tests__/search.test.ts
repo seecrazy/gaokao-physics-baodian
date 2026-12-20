@@ -220,7 +220,7 @@ describe('索引构建辅助', () => {
       url: '/practice?q=m1-01',
     });
     expect(index.items.filter((item) => item.category === 'formula')).toHaveLength(59);
-    expect(index.items.filter((item) => item.category === 'question')).toHaveLength(64);
+    expect(index.items.filter((item) => item.category === 'question')).toHaveLength(76);
     expect(index.items.filter((item) => item.category === 'lesson')).toHaveLength(1);
 
     const hits = searchItems(index.items, '动量守恒', 'lesson');

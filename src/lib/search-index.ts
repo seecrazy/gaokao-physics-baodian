@@ -1,5 +1,6 @@
 import { FORMULAS } from '../data/formulas';
 import { getModule, MODULES } from '../data/modules';
+import { PAPERS } from '../data/papers';
 import { QUESTIONS } from '../data/questions';
 import {
   ANSWER_TEMPLATE,
@@ -115,17 +116,17 @@ const PAGE_ITEMS: SearchItem[] = [
     category: 'page',
     title: '专项训练 · 按模块、难度、题型组题',
     subtitle: '即时反馈 · 多选部分给分 · 解答题自评',
-    body: '64 道原创精编题：单选、多选、填空、解答。可按模块、难度、题型和题量自由组题，做错自动进入错题本，解答题对照评分点自评。',
+    body: `${QUESTIONS.length} 道原创精编题：单选、多选、填空、解答。可按模块、难度、题型和题量自由组题，做错自动进入错题本，解答题对照评分点自评。`,
     keywords: ['专项训练', '刷题', '练习', '组题', '错题本', '自评'],
     url: '/practice',
   },
   {
     id: 'page-mock',
     category: 'page',
-    title: '仿真模考 · 100 分 / 75 分钟原创仿真卷',
-    subtitle: '15 题 · 计时 · 暂存 · 自评报告',
-    body: '单选 7 题、多选 3 题、实验 2 题、计算 3 题。支持倒计时、答案自动暂存、刷新恢复、到时自动交卷、多选部分给分和解答题自评。',
-    keywords: ['仿真模考', '模考', '整卷', '100分', '75分钟', '倒计时', '自评'],
+    title: '仿真模考 · 100 分 / 75 分钟原创仿真卷题库',
+    subtitle: '15 题 · 计时 · 草稿纸 · 暂存 · 自评报告',
+    body: `单选 7 题、多选 3 题、实验 2 题、计算 3 题。支持 ${PAPERS.length} 套试卷选择与筛选、倒计时、草稿纸自由演算、答案自动暂存、刷新恢复、到时自动交卷、多选部分给分和解答题自评。`,
+    keywords: ['仿真模考', '模考', '整卷', '100分', '75分钟', '倒计时', '草稿纸', '自评'],
     url: '/mock',
   },
   {

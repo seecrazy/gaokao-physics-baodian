@@ -13,6 +13,7 @@ import {
   loadMockSession,
   loadProgress,
   loadSettings,
+  MAX_MOCK_ATTEMPTS,
   markLessonComplete,
   recordAttempt,
   recordLessonVisit,
@@ -222,14 +223,15 @@ describe('学习进度：答题、微课、诊断与模考记录', () => {
     expect(state.mockAttempts.map((item) => item.attemptId)).toEqual(['a3', 'a1', 'a2']);
   });
 
-  it('模考记录最多保留 20 条', () => {
-    for (let index = 0; index < 25; index += 1) {
+  it(`模考记录最多保留 ${MAX_MOCK_ATTEMPTS} 条`, () => {
+    expect(MAX_MOCK_ATTEMPTS).toBeGreaterThanOrEqual(200);
+    for (let index = 0; index < MAX_MOCK_ATTEMPTS + 5; index += 1) {
       recordMockAttempt(mockAttempt(`attempt-${index}`, index));
     }
     const state = loadProgress();
-    expect(state.mockAttempts).toHaveLength(20);
-    expect(state.mockAttempts[0].attemptId).toBe('attempt-24');
-    expect(state.mockAttempts[19].attemptId).toBe('attempt-5');
+    expect(state.mockAttempts).toHaveLength(MAX_MOCK_ATTEMPTS);
+    expect(state.mockAttempts[0].attemptId).toBe(`attempt-${MAX_MOCK_ATTEMPTS + 4}`);
+    expect(state.mockAttempts[MAX_MOCK_ATTEMPTS - 1].attemptId).toBe('attempt-5');
   });
 
   it('loadProgress 对损坏或字段缺失的数据做兜底', () => {

@@ -163,4 +163,28 @@ export const curvilinearQuestions: Question[] = [
     ],
     source: '原创精编',
   },
+  {
+    id: 'm2-09',
+    moduleId: 'curvilinear',
+    lessonId: 'projectile-circular',
+    tier: 'hard',
+    type: 'solve',
+    difficulty: 4,
+    stem: '质量 $m=1\\,\\mathrm{kg}$ 的小球（视为质点）从光滑弧形轨道上端由静止滑下，轨道末端 $A$ 点切线水平，$A$ 点距水平地面的高度 $H=1.8\\,\\mathrm{m}$，轨道上端比 $A$ 点高 $h=0.8\\,\\mathrm{m}$。取 $g=10\\,\\mathrm{m/s^2}$，不计空气阻力。求：\n\n（1）小球滑到 $A$ 点时的速度大小 $v_A$；\n\n（2）小球从 $A$ 点飞出后，落地点与 $A$ 点的水平距离 $x$；\n\n（3）小球落地时速度的大小和方向；\n\n（4）若弧形轨道不光滑，小球到达 $A$ 点时速度大小变为 $3\\,\\mathrm{m/s}$，求下滑过程中克服阻力做的功 $W_f$。',
+    answer: '（1）$4\\,\\mathrm{m/s}$；（2）$2.4\\,\\mathrm{m}$；（3）$2\\sqrt{13}\\,\\mathrm{m/s}$，方向与水平方向夹角满足 $\\tan\\theta=1.5$ 且斜向下；（4）$3.5\\,\\mathrm{J}$',
+    score: 12,
+    estimatedSeconds: 360,
+    hint: '弧形轨道光滑时用机械能守恒求 $A$ 点速度；离开 $A$ 点后做平抛运动，水平匀速、竖直自由落体；轨道粗糙时用动能定理，克服阻力做功等于机械能减少量。',
+    solution:
+      '（1）弧形轨道光滑，只有重力做功，机械能守恒。从轨道上端到 $A$ 点：\n\n$mgh=\\frac12mv_A^2$，得 $v_A=\\sqrt{2gh}=\\sqrt{2\\times10\\times0.8}\\,\\mathrm{m/s}=4\\,\\mathrm{m/s}$。\n\n（2）小球离开 $A$ 点后做平抛运动。竖直方向 $H=\\frac12gt^2$，得 $t=\\sqrt{\\frac{2H}{g}}=\\sqrt{\\frac{2\\times1.8}{10}}\\,\\mathrm{s}=0.6\\,\\mathrm{s}$。\n\n水平距离 $x=v_At=4\\times0.6\\,\\mathrm{m}=2.4\\,\\mathrm{m}$。\n\n（3）落地时竖直分速度 $v_y=gt=10\\times0.6\\,\\mathrm{m/s}=6\\,\\mathrm{m/s}$，水平分速度仍为 $v_x=v_A=4\\,\\mathrm{m/s}$。\n\n落地速度大小 $v=\\sqrt{v_x^2+v_y^2}=\\sqrt{4^2+6^2}\\,\\mathrm{m/s}=\\sqrt{52}\\,\\mathrm{m/s}=2\\sqrt{13}\\,\\mathrm{m/s}$。\n\n设落地速度与水平方向夹角为 $\\theta$，则 $\\tan\\theta=\\frac{v_y}{v_x}=\\frac{6}{4}=1.5$，方向斜向下。\n\n（4）轨道不光滑时，从轨道上端到 $A$ 点由动能定理：\n\n$mgh-W_f=\\frac12mv_A\'^2-0$。\n\n所以 $W_f=mgh-\\frac12mv_A\'^2=1\\times10\\times0.8\\,\\mathrm{J}-\\frac12\\times1\\times3^2\\,\\mathrm{J}=8\\,\\mathrm{J}-4.5\\,\\mathrm{J}=3.5\\,\\mathrm{J}$。',
+    commonMistake: '把 $A$ 点离地高度 $H$ 与轨道上端相对 $A$ 点的高度 $h$ 混用；平抛时间用 $\\sqrt{2H/g}$ 时误代入 $h$；求落地速度方向时漏写“斜向下”。',
+    scoringPoints: [
+      { text: '由机械能守恒 $mgh=\\frac12mv_A^2$ 求出 $v_A=4\\,\\mathrm{m/s}$', score: 2 },
+      { text: '由 $H=\\frac12gt^2$ 求出 $t=0.6\\,\\mathrm{s}$，再由 $x=v_At$ 求出 $x=2.4\\,\\mathrm{m}$', score: 3 },
+      { text: '求出 $v_y=gt=6\\,\\mathrm{m/s}$，合成得到落地速度 $v=2\\sqrt{13}\\,\\mathrm{m/s}$', score: 2 },
+      { text: '求出 $\\tan\\theta=\\frac{v_y}{v_x}=1.5$ 并说明方向斜向下', score: 2 },
+      { text: '对粗糙轨道正确列动能定理，求出 $W_f=3.5\\,\\mathrm{J}$', score: 3 },
+    ],
+    source: '原创精编',
+  },
 ];

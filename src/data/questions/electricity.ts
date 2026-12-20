@@ -164,4 +164,28 @@ export const electricityQuestions: Question[] = [
     ],
     source: '原创精编',
   },
+  {
+    id: 'm4-09',
+    moduleId: 'electricity',
+    lessonId: 'circuits-dynamic',
+    tier: 'medium',
+    type: 'multi',
+    difficulty: 2,
+    stem: '水平放置的平行板电容器与直流电源保持连接，板间一带电油滴恰好静止。若将下极板向下平移一小段距离，下列说法正确的是（　　）',
+    options: [
+      '极板间的电场强度增大',
+      '油滴将向下加速运动',
+      '电容器的电容减小',
+      '电容器所带的电荷量增大',
+    ],
+    correctIndices: [1, 2],
+    answer: 'BC',
+    score: 6,
+    estimatedSeconds: 100,
+    hint: '电容器始终与电源相连，两极板间电压 $U$ 不变；下极板下移使板间距 $d$ 增大，由 $E=U/d$、$C=\\frac{\\varepsilon S}{4\\pi kd}$、$Q=CU$ 依次判断。',
+    solution:
+      '电容器与电源保持连接，两极板间电压 $U$ 不变。下极板向下平移，板间距 $d$ 增大。\n\n由 $E=\\frac{U}{d}$ 知，电场强度 $E$ 减小，A 错误。\n\n油滴原来静止，满足 $qE_0=mg$。$E$ 减小后 $qE<mg$，合力向下，油滴将向下加速运动，B 正确。\n\n由平行板电容器电容公式 $C=\\frac{\\varepsilon S}{4\\pi kd}$，$d$ 增大，则电容 $C$ 减小，C 正确。\n\n由 $Q=CU$，$U$ 不变、$C$ 减小，电容器所带电荷量 $Q$ 减小，D 错误。',
+    commonMistake: '误认为下极板移动时极板间电压改变；或由 $E=U/d$ 判断后忘记重新比较电场力与重力，直接认为油滴仍静止。',
+    source: '原创精编',
+  },
 ];

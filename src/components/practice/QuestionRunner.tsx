@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { getModule } from '../../data/modules';
+import ScratchPad from '../ScratchPad';
 import type { QuestionTier, QuestionType, QuestionView } from '../../data/types';
 import { diagnosticTierLabel } from '../../lib/diagnostic';
 import { gradeObjective } from '../../lib/quiz';
@@ -520,6 +521,7 @@ export default function QuestionRunner({
           </div>
         </aside>
       </div>
+      <ScratchPad storageKey={`practice:${current?.id ?? 'none'}`} label="草稿纸" />
     </section>
   );
 }

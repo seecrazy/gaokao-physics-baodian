@@ -18,14 +18,14 @@
 | 知识地图 | `/map/` | 八大模块总览、覆盖矩阵、16 节微课与训练入口、四张训练处方 |
 | 微课详情 | `/lesson/<slug>/` | 16 节 MDX 微课：核心重构、母题精讲、易错警报、当堂检测（4 题） |
 | 专项训练 | `/practice/` | 按模块 / 难度 / 题型自由组题，即时判分，解答题按评分点自评 |
-| 仿真模考 | `/mock/` | 原创 100 分 / 75 分钟仿真卷（15 题）：计时、暂存恢复、到点自动交卷、解答题自评、成绩报告 |
+| 仿真模考 | `/mock/` | 200 套原创 100 分 / 75 分钟仿真卷（每套 15 题）：试卷库搜索与筛选、计时、自由手写草稿纸、暂存恢复、到点自动交卷、解答题自评、成绩报告 |
 | 错题本 | `/review/` | 自动归档未拿满分的题；1 / 3 / 7 / 21 / 45 天间隔复习、错因归类、重做与掌握度分级 |
 | 公式速查 | `/formulas/` | 59 条公式与结论：适用条件、一句话理解、易错提醒；支持关键词搜索与模块筛选 |
 | 学习报告 | `/progress/` | 学习统计、模块掌握度、14 天热力、模考记录、目标切换、JSON 备份导出 / 导入 / 清空 |
 | 全站搜索 | `/search/` | 构建时生成静态索引，纯前端中文关键词检索，支持按微课 / 公式 / 题目 / 页面筛选 |
 | 关于与说明 | `/about/` | 方法边界、隐私说明、FAQ |
 
-内容规模：**8 大模块 · 16 节微课 · 64 道原创题 · 59 条公式 · 16 题诊断 · 1 套 15 题仿真卷**。
+内容规模：**8 大模块 · 16 节微课 · 76 道原创题 · 59 条公式 · 16 题诊断 · 200 套 15 题仿真卷**。
 
 ## 技术栈
 
@@ -54,7 +54,7 @@ npm run preview    # 预览 dist 生产构建
 | `npm run build` | 生成静态站点到 `dist/` |
 | `npm run preview` | 本地预览 `dist/` |
 | `npm run check` | `astro check`（TypeScript / Astro 诊断） |
-| `npm run test` | `vitest run`（9 个测试文件、115 个用例） |
+| `npm run test` | `vitest run`（10 个测试文件、122 个用例） |
 | `npm run validate` | `check` → `test` → `build`，提交前的完整校验 |
 
 子路径构建（模拟 GitHub Pages 项目页）：
@@ -78,7 +78,8 @@ npm run build
 │  │  ├─ HomeToday.tsx            首页「今天先做这一件事」
 │  │  ├─ DiagnosticApp.tsx        满分诊断
 │  │  ├─ PracticeApp.tsx / practice/QuestionRunner.tsx   专项训练
-│  │  ├─ MockApp.tsx              仿真模考
+│  │  ├─ MockApp.tsx              仿真模考（200 套试卷库、答题、自评与报告）
+│  │  ├─ ScratchPad.tsx           可复用草稿纸（Canvas 手写、笔色、橡皮、撤销、清空）
 │  │  ├─ ReviewApp.tsx            错题本
 │  │  ├─ FormulaExplorer.tsx      公式速查
 │  │  ├─ ProgressApp.tsx          学习报告与备份
@@ -105,6 +106,7 @@ npm run build
   - `gkbaodian:progress:v1`：答题记录、微课完成、每日活动、诊断结果、模考记录
   - `gkbaodian:mistakes:v1`：错题本与复习调度
   - `gkbaodian:mock-session:v1`：未交卷的模考会话（含截止时间，刷新可恢复）
+  - `gkbaodian:scratch:v1`：草稿纸手写笔迹（按模考会话 / 当前练习题隔离，归一化坐标保存）
 - `localStorage` 不可用时自动降级为当前会话内存状态，不阻塞答题。
 - 学习报告页支持导出 JSON 备份、校验后导入覆盖、二次确认清空。
 

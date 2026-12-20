@@ -1398,3 +1398,386 @@
     grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
   }
 }
+
+/* ===== Mock paper library ===== */
+.mock-intro + .mock-library {
+  margin-top: 22px;
+}
+
+.mock-library {
+  display: grid;
+  gap: 18px;
+}
+
+.mock-library__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.mock-library__head h2 {
+  margin-top: 6px;
+  font-size: clamp(1.4rem, 2.6vw, 1.9rem);
+}
+
+.mock-library__head p {
+  max-width: 640px;
+  margin-top: 8px;
+  color: var(--ink-3);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.mock-library__actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.mock-library__current {
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.mock-library__controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-top: 16px;
+  border-top: 1px dashed var(--line);
+}
+
+.mock-library__search {
+  display: grid;
+  gap: 6px;
+  flex: 1 1 260px;
+  max-width: 420px;
+}
+
+.mock-library__search .field-input {
+  width: 100%;
+  min-height: 42px;
+}
+
+.mock-library__filter button {
+  min-width: 48px;
+  min-height: 40px;
+}
+
+.mock-library__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 12px;
+  list-style: none;
+}
+
+.mock-library__card {
+  display: grid;
+  gap: 5px;
+  width: 100%;
+  min-height: 118px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  text-align: left;
+  background: var(--white);
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease,
+    transform 0.18s ease;
+}
+
+.mock-library__card:hover {
+  border-color: var(--ink);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
+}
+
+.mock-library__card.is-current {
+  border-color: var(--ink);
+  box-shadow: inset 4px 0 0 var(--ink);
+}
+
+.mock-library__card.is-done {
+  border-color: rgba(29, 122, 99, 0.55);
+}
+
+.mock-library__card.is-current.is-done {
+  border-color: var(--ink);
+}
+
+.mock-library__num {
+  color: var(--red-deep);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.mock-library__card strong {
+  font-family: var(--font-serif);
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.mock-library__meta {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.mock-library__state {
+  margin-top: auto;
+  padding-top: 6px;
+  color: var(--ink-3);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.mock-library__card.is-done .mock-library__state {
+  color: var(--green-deep);
+}
+
+.mock-library__empty {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 28px 16px;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-sm);
+  color: var(--ink-3);
+  font-size: 13px;
+  text-align: center;
+}
+
+.mock-library__pager {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-top: 6px;
+}
+
+.mock-library__pager span {
+  color: var(--ink-3);
+  font-size: 12px;
+  text-align: center;
+}
+
+/* ===== Scratch pad ===== */
+.scratchpad {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 140;
+}
+
+.scratchpad__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 112px;
+  min-height: 46px;
+  justify-content: center;
+  box-shadow: var(--shadow-md);
+}
+
+.scratchpad__toggle span {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.scratchpad__panel {
+  display: grid;
+  gap: 12px;
+  width: min(560px, calc(100vw - 32px));
+  max-height: calc(100vh - 40px);
+  padding: 16px;
+  overflow: auto;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--white);
+  box-shadow: var(--shadow-lg);
+}
+
+.scratchpad__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.scratchpad__head strong {
+  display: block;
+  margin-top: 3px;
+  font-family: var(--font-serif);
+  font-size: 16px;
+}
+
+.scratchpad__close {
+  min-width: 64px;
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--paper-soft);
+}
+
+.scratchpad__close:hover {
+  border-color: var(--ink);
+}
+
+.scratchpad__tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+}
+
+.scratchpad__group {
+  display: inline-flex;
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--paper-soft);
+}
+
+.scratchpad__tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 44px;
+  min-height: 40px;
+  padding: 6px 10px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 600;
+  background: transparent;
+}
+
+.scratchpad__tool:hover:not(:disabled) {
+  border-color: var(--line-strong);
+  background: var(--white);
+}
+
+.scratchpad__tool.is-active {
+  border-color: var(--ink);
+  color: var(--paper-soft);
+  background: var(--ink);
+}
+
+.scratchpad__tool:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.scratchpad__tool--danger {
+  color: var(--red-deep);
+}
+
+.scratchpad__swatch {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+}
+
+.scratchpad__board {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background-color: #fffdf7;
+  background-image:
+    linear-gradient(rgba(31, 87, 195, 0.09) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(31, 87, 195, 0.09) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.scratchpad__canvas {
+  display: block;
+  width: 100%;
+  height: clamp(220px, 38vh, 380px);
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.scratchpad__empty {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max-content;
+  max-width: 90%;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+.scratchpad__note {
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+@media (max-width: 760px) {
+  .mock-library__controls {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .mock-library__search {
+    max-width: none;
+  }
+
+  .mock-library__grid {
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  }
+
+  .mock-library__pager {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .scratchpad {
+    right: 10px;
+    bottom: calc(76px + env(safe-area-inset-bottom));
+    left: 10px;
+    display: flex;
+    justify-content: flex-end;
+    pointer-events: none;
+  }
+
+  .scratchpad > * {
+    pointer-events: auto;
+  }
+
+  .scratchpad__panel {
+    width: 100%;
+    max-height: calc(100vh - 120px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mock-library__card {
+    transition: none;
+  }
+
+  .mock-library__card:hover {
+    transform: none;
+  }
+}
