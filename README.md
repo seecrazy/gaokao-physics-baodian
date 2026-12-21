@@ -25,7 +25,7 @@
 | 全站搜索 | `/search/` | 构建时生成静态索引，纯前端中文关键词检索，支持按微课 / 公式 / 题目 / 页面筛选 |
 | 关于与说明 | `/about/` | 方法边界、隐私说明、FAQ |
 
-内容规模：**8 大模块 · 16 节微课 · 76 道原创题 · 59 条公式 · 16 题诊断 · 200 套 15 题仿真卷**。
+内容规模：**8 大模块 · 16 节微课 · 200 道原创题 · 59 条公式 · 16 题诊断 · 200 套 15 题仿真卷**。
 
 ## 技术栈
 
@@ -54,7 +54,7 @@ npm run preview    # 预览 dist 生产构建
 | `npm run build` | 生成静态站点到 `dist/` |
 | `npm run preview` | 本地预览 `dist/` |
 | `npm run check` | `astro check`（TypeScript / Astro 诊断） |
-| `npm run test` | `vitest run`（10 个测试文件、122 个用例） |
+| `npm run test` | `vitest run`（10 个测试文件、123 个用例） |
 | `npm run validate` | `check` → `test` → `build`，提交前的完整校验 |
 
 子路径构建（模拟 GitHub Pages 项目页）：
@@ -87,7 +87,7 @@ npm run build
 │  │  ├─ LessonPracticeApp.tsx    微课当堂检测
 │  │  └─ question/QuestionParts.tsx  题目通用展示组件
 │  ├─ content/lessons/            16 篇 MDX 微课
-│  ├─ data/                       模块、题库（按模块 8 个文件）、公式、试卷、站点文案
+│  ├─ data/                       模块、题库（每模块基础 + 扩展共 16 个文件）、公式、试卷、站点文案
 │  ├─ layouts/BaseLayout.astro    HTML 骨架、meta、JSON-LD、全站脚本
 │  ├─ lib/                        判分 / 诊断 / 模考 / 错题 / 进度 / 存储 / 搜索等纯逻辑与测试
 │  ├─ pages/                      路由页面（含 404 与 search-index.json 静态接口）

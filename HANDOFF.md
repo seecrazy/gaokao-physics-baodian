@@ -7,9 +7,9 @@
 
 - **是什么**：面向新高考物理（100 分制）的纯静态训练网站「高考物理满分宝典」，口号「把会做的全做对，把难的拆成会做的。」
 - **怎么用**：诊断 → 微课 → 专项训练 → 错题本 → 仿真模考 → 学习报告，形成每天可执行的闭环。
-- **内容规模**：8 模块、16 节 MDX 微课、76 道原创题（单选 24 / 填空 16 / 多选 13 / 解答 23）、59 条公式、16 题诊断、200 套 100 分 / 75 分钟仿真卷（每套 15 题）、搜索索引 192 条；模考作答与专项训练 / 微课检测内置自由手写草稿纸。
+- **内容规模**：8 模块、16 节 MDX 微课、200 道原创题（单选 72 / 填空 32 / 多选 32 / 解答 64；难度基础 48 / 中档 64 / 压轴 88）、59 条公式、16 题诊断、200 套 100 分 / 75 分钟仿真卷（每套 15 题）、搜索索引 316 条；模考作答与专项训练 / 微课检测内置自由手写草稿纸。
 - **技术形态**：Astro 7.5.1 静态输出 + React 19 交互岛 + MDX/KaTeX 构建期渲染 + TypeScript + Vitest；无后端、无数据库、无 CDN、无统计脚本；学习记录只存在浏览器 `localStorage`。
-- **当前状态**：全部功能、题库扩展与四份文档完成；`npm run validate` 退出码 0（0 errors / 0 warnings / 12 hints、10 files / 122 tests、28 pages）；根路径与子路径构建、三档无头 Chrome 审计 / 冒烟均通过；本地 `main` 已提交并推送 `origin main`。
+- **当前状态**：全部功能、题库扩充与四份文档完成；`npm run validate` 退出码 0（0 errors / 0 warnings / 12 hints、10 files / 123 tests、28 pages）；根路径与子路径构建、历史三档无头 Chrome 审计 / 冒烟均通过；本地 `main` 已提交并推送 `origin main`。
 - **先读什么**：产品与设计看 `DESIGN.md`；验证数据与修复记录看 `PROGRESS.md`；使用与部署看 `README.md`；改代码前看本文件第 3、4、7 节。
 
 ## 2. 环境、启动与常用命令
@@ -28,7 +28,7 @@
 | `npm run build` | 生产构建到 `dist/`（约 3 秒） |
 | `npm run preview` | 预览 `dist/`（默认 `http://localhost:4321/`） |
 | `npm run check` | `astro check` |
-| `npm run test` | `vitest run`（10 个文件 / 122 个用例） |
+| `npm run test` | `vitest run`（10 个文件 / 123 个用例） |
 | `npm run test:watch` | Vitest 监听模式 |
 | `npm run validate` | 提交前完整校验：`astro check` → `vitest run` → `astro build` |
 
@@ -62,13 +62,13 @@ BASE_PATH='/gaokao-physics-baodian/' SITE_URL='https://seecrazy.github.io' npm r
 │  ├─ content/lessons/*.mdx      16 篇微课
 │  ├─ data/                      模块、题库、公式、试卷、诊断、站点文案与类型
 │  │  ├─ modules.ts              8 模块、16 课元数据、getLesson 等
-│  │  ├─ questions/              8 个模块题库文件 + index.ts（QUESTIONS / 查询辅助）
+│  │  ├─ questions/              8 个模块基础题 + 8 个 `*-extra.ts` 扩充题 + index.ts（共 200 题）
 │  │  ├─ formulas.ts             59 条公式
 │  │  ├─ papers.ts               第 1 套 MOCK_PAPER + 确定性生成的 199 套（PAPERS 共 200 套）
 │  │  ├─ diagnostic.ts           16 题 ID 与诊断元信息
 │  │  ├─ site.ts                 站点名、导航、首页 / 路线 / 关于等静态文案
 │  │  ├─ types.ts                Question / Paper / FormulaItem 等类型
-│  │  └─ __tests__/content.test.ts   内容一致性与规模测试（76 题、200 套卷）
+│  │  └─ __tests__/content.test.ts   内容一致性与规模测试（200 题、200 套卷）
 │  ├─ lib/                       纯逻辑（可单测，不依赖 React）
 │  │  ├─ paths.ts                BASE_URL / withBase / stripBase / isPathActive
 │  │  ├─ math.ts                 renderMathHtml / renderQuestionViews / renderFormulaViews
@@ -114,7 +114,7 @@ BASE_PATH='/gaokao-physics-baodian/' SITE_URL='https://seecrazy.github.io' npm r
 | `/search-index.json` | `src/pages/search-index.json.ts` | 构建期生成 `dist/search-index.json` |
 
 - 公共问答展示组件：`src/components/question/QuestionParts.tsx`；草稿纸组件 `src/components/ScratchPad.tsx`。
-- `mock.astro` 只把 200 套试卷元数据与去重后的 76 道 `renderQuestionViews` 传给 `MockApp`，不要在页面里渲染 200×15 份题面 HTML。
+- `mock.astro` 只把 200 套试卷元数据与去重后的 200 道 `renderQuestionViews` 传给 `MockApp`，不要在页面里渲染 200×15 份题面 HTML。
 - 自定义 hooks：`src/components/hooks.ts`（订阅 `gkbaodian:data-changed`，读取 progress / settings / mistakes）。
 - 公式渲染工具：`src/lib/math.ts`。页面把 `QuestionView` / `FormulaView`（已带 `stemHtml`、`solutionHtml`、`formulaHtml` 等预渲染字段）作为 props 传给 React 岛，因此客户端 bundle 不包含 KaTeX 运行时。
 
@@ -122,10 +122,10 @@ BASE_PATH='/gaokao-physics-baodian/' SITE_URL='https://seecrazy.github.io' npm r
 
 ### 4.1 内容入口与新增内容
 
-- 新增 / 修改题目：改 `src/data/questions/<module>.ts`，再通过 `questions/index.ts` 导出；字段见 `src/data/types.ts`。解答题 `scoringPoints` 各项分值之和必须等于 `score`。当前题库 76 题（力学 10 / 曲线运动 9 / 能量 10 / 电场 9 / 磁场 9 / 波与光 9 / 热学与近代物理 8 / 实验 12），题型 24 单选 / 16 填空 / 13 多选 / 23 解答，难度 24 基础 / 29 中档 / 23 压轴。
+- 新增 / 修改题目：基础题改 `src/data/questions/<module>.ts`，扩充题改 `src/data/questions/<module>-extra.ts`，再通过 `questions/index.ts` 统一导出；字段见 `src/data/types.ts`。解答题 `scoringPoints` 各项分值之和必须等于 `score`。当前题库 200 题（力学 24 / 曲线运动 24 / 能量 24 / 电场 24 / 磁场 24 / 波与光 24 / 热学与近代物理 24 / 实验 32），题型 72 单选 / 32 填空 / 32 多选 / 64 解答，难度 48 基础 / 64 中档 / 88 压轴。
 - 对应微课：`src/lib/../data/modules.ts` 的 `LESSONS` 与 `src/content/lessons/<slug>.mdx` 的 frontmatter 必须一致；微课当堂检测绑定该课 4 道题。
 - 新增公式：改 `src/data/formulas.ts`（`id` 按模块编号，如 `f1-01`）。
-- 仿真卷：`src/data/papers.ts` 导出 `TOTAL_MOCK_PAPERS = 200`、`PAPERS`（`PAPERS[0] === MOCK_PAPER`）、`toChineseNumber`、`paperQuestionIds`、`paperPoints`、`computedPaperTotal`。除首套手工卷外，其余由固定种子 `mulberry32` 确定性生成，**不要使用 `Math.random`**；组卷约束（每卷 15 题不重复、覆盖 8 模块、卷间题目集合不同、赋分等于题目 `score`）由内容测试强制校验。修改题池后可能需要重新确认生成器输出仍满足卷间唯一。
+- 仿真卷：`src/data/papers.ts` 导出 `TOTAL_MOCK_PAPERS = 200`、`MAX_SHARED_QUESTIONS = 5`、`PAPERS`（`PAPERS[0] === MOCK_PAPER`）、`toChineseNumber`、`paperQuestionIds`、`paperPoints`、`computedPaperTotal`。除首套手工卷外，其余由固定种子 `mulberry32` 确定性生成，**不要使用 `Math.random`**；组卷约束（每卷 15 题不重复、覆盖 8 模块、卷间题目集合不同、任意两卷共享题目不超过 5 道、赋分等于题目 `score`）由内容测试强制校验。修改题池后可能需要重新确认生成器输出仍满足约束。
 - 修改内容规模后：同步更新 `content.test.ts`、搜索索引统计 `search.test.ts`、源码中硬编码统计（`src/data/site.ts`、`src/lib/search-index.ts`、`src/components/SearchApp.tsx`、`src/pages/about.astro` 等）以及 README / DESIGN / PROGRESS / HANDOFF 中的数字。
 
 ### 4.2 `localStorage` 键与备份
@@ -179,7 +179,7 @@ BASE_PATH='/gaokao-physics-baodian/' SITE_URL='https://seecrazy.github.io' npm r
 | --- | --- |
 | `cdp-smoke.mjs` | 先启动预览（`npm run preview -- --host 127.0.0.1 --port 4321`）与无头 Chrome（`--headless=new --remote-debugging-port=9333 --user-data-dir=<临时目录> --no-first-run --disable-gpu about:blank`）；运行 `node cdp-smoke.mjs` 覆盖试卷库搜索 / 筛选 / 选卷 / 深链、390px 模考作答、草稿纸绘制 / 撤销 / 换色 / 粗细 / 橡皮 / 收起重绘 / 清空确认、专项训练草稿纸隔离，共 35 项断言。 |
 | `cdp-ext-audit.mjs` | 对 `/`、`/mock/`、`/mock/?paper=mock-paper-002`、`/practice/?q=m1-02`（自动展开草稿纸）、`/about/`、`/search/` × 390 / 768 / 1280 做 18 次检查：横向溢出、`h1`、标题跳级、非正文控件 ≥40×40px、控制台错误。 |
-| 子路径静态扫描 | 子路径构建后用 Node 单行脚本遍历 `dist/**/*.html` 与 CSS，检查 `href/src/content/url()` 中 `/` 开头的站内地址是否以 `/gaokao-physics-baodian/` 开头，并核对 `search-index.json` 192 条均为逻辑路径。 |
+| 子路径静态扫描 | 子路径构建后用 Node 单行脚本遍历 `dist/**/*.html` 与 CSS，检查 `href/src/content/url()` 中 `/` 开头的站内地址是否以 `/gaokao-physics-baodian/` 开头，并核对 `search-index.json` 316 条均为逻辑路径。 |
 | 历史 13 路由审计 | 2026-12-16 的 `cdp-audit.mjs` 覆盖 13 路由 × 390 / 768 / 1280 的溢出、`h1`、标题跳级、触控目标、对比度、控制台错误、focus-visible、reduced-motion；结果见 `PROGRESS.md` 3.3。 |
 
 无头 Chrome 路径：`/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`；脚本以 `--headless=new --remote-debugging-port=<port> --user-data-dir=<临时目录> --no-first-run --disable-gpu` 启动，用 Node 内置 `fetch` / `WebSocket` 走 CDP。
@@ -224,7 +224,7 @@ BASE_PATH='/gaokao-physics-baodian/' SITE_URL='https://seecrazy.github.io' npm r
 ## 9. 交付核对清单
 
 - [x] 四份文档齐全且一致：`DESIGN.md`、`PROGRESS.md`、`README.md`、`HANDOFF.md`
-- [x] `npm run validate` 最近一次退出码 0（`astro check` 73 files / 0 errors / 0 warnings / 12 hints；`vitest` 10 files / 122 tests；`astro build` 28 pages）
+- [x] `npm run validate` 最近一次退出码 0（`astro check` 81 files / 0 errors / 0 warnings / 12 hints；`vitest` 10 files / 123 tests；`astro build` 28 pages）
 - [x] 根路径与 `/gaokao-physics-baodian/` 子路径构建均已验证（子路径 1,611 条静态站内 URL 0 条漏前缀）
 - [x] 2026-12-20 新增 / 受影响路由 6 条 × 三档 18 次无头审计全绿（溢出 0、`h1=1`、跳级 0、小触控目标 0、控制台错误 0）
 - [x] 2026-12-20 模考试卷库 + 草稿纸 + 专项训练草稿纸冒烟 35 项断言全部通过

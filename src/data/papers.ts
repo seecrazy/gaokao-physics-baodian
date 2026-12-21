@@ -68,6 +68,8 @@ export const MOCK_PAPER: Paper = {
 };
 
 export const TOTAL_MOCK_PAPERS = 200;
+/** 任意两套仿真卷允许共享的最大题目数量。 */
+export const MAX_SHARED_QUESTIONS = 5;
 
 const SECTION_TITLES = {
   single: '一、单项选择题',
@@ -133,6 +135,21 @@ function shuffled<T>(items: readonly T[], rand: () => number): T[] {
 function pickOne<T>(items: readonly T[], rand: () => number): T {
   if (items.length === 0) throw new Error('仿真卷抽题池为空');
   return items[Math.floor(rand() * items.length)];
+}
+
+/**
+ * 优先从使用次数最少的题目中抽取，同次数内保持随机。
+ * 这样 200 套卷对同一题池的复用更均匀，降低任意两套卷的重合数量。
+ */
+function pickBalanced(items: readonly Question[], rand: () => number, usage: Map<string, number>): Question {
+  if (items.length === 0) throw new Error('仿真卷抽题池为空');
+  let min = Number.POSITIVE_INFINITY;
+  for (const item of items) {
+    const count = usage.get(item.id) ?? 0;
+    if (count < min) min = count;
+  }
+  const candidates = items.filter((item) => (usage.get(item.id) ?? 0) === min);
+  return pickOne(candidates, rand);
 }
 
 const singlesByModule = new Map<ModuleId, Question[]>();
@@ -214,7 +231,12 @@ function buildSections(
   ];
 }
 
-function generatePaper(number: number, usedSignatures: Set<string>): Paper {
+function generatePaper(
+  number: number,
+  usedSignatures: Set<string>,
+  paperSets: Set<string>[],
+  usage: Map<string, number>,
+): Paper {
   const moduleIds = MODULES.map((module) => module.id);
   const excludedModule = moduleIds[(number - 1) % moduleIds.length];
   const otherModules = moduleIds.filter((id) => id !== excludedModule);
@@ -226,33 +248,58 @@ function generatePaper(number: number, usedSignatures: Set<string>): Paper {
 
     // 单选：覆盖 7 个不同模块（轮流轮空一个模块），保证单卷内不重复。
     const singles = shuffled(otherModules, rand).map((moduleId) =>
-      pickOne(singlesByModule.get(moduleId) ?? [], rand),
+      pickBalanced(singlesByModule.get(moduleId) ?? [], rand, usage),
     );
 
     // 多选：必须覆盖轮空的模块，使整卷覆盖八个模块；再取 2 个不同模块。
     const extraMultiModules = shuffled(otherModules, rand).slice(0, 2);
     const multiModules = shuffled([excludedModule, ...extraMultiModules], rand);
-    const multis = multiModules.map((moduleId) => pickOne(multisByModule.get(moduleId) ?? [], rand));
+    const multis = multiModules.map((moduleId) =>
+      pickBalanced(multisByModule.get(moduleId) ?? [], rand, usage),
+    );
 
-    // 实验：从实验题库中抽 2 道不同的题。
-    const experiments = shuffled(experimentPool, rand).slice(0, 2);
+    // 实验：从实验题库中均衡抽 2 道不同的题。
+    const experimentCandidates = experimentPool.slice();
+    const experiments: Question[] = [];
+    for (let index = 0; index < 2; index += 1) {
+      const picked = pickBalanced(experimentCandidates, rand, usage);
+      experiments.push(picked);
+      experimentCandidates.splice(experimentCandidates.indexOf(picked), 1);
+    }
 
-    // 计算：10 / 12 / 16 分各一道，尽量来自不同模块。
+    // 计算：10 / 12 / 16 分各一道，尽量来自不同模块，并优先选用使用次数较少的题。
     const pool16 = solveByPoints.get(16) ?? [];
     const pool12 = solveByPoints.get(12) ?? [];
     const pool10 = solveByPoints.get(10) ?? [];
-    const q16 = pickOne(pool16, rand);
+    const q16 = pickBalanced(pool16, rand, usage);
     const pool12Distinct = pool12.filter((question) => question.moduleId !== q16.moduleId);
-    const q12 = pickOne(pool12Distinct.length > 0 ? pool12Distinct : pool12, rand);
+    const q12 = pickBalanced(pool12Distinct.length > 0 ? pool12Distinct : pool12, rand, usage);
     const usedCalcModules = new Set<ModuleId>([q16.moduleId, q12.moduleId]);
     const pool10Distinct = pool10.filter((question) => !usedCalcModules.has(question.moduleId));
-    const q10 = pickOne(pool10Distinct.length > 0 ? pool10Distinct : pool10, rand);
+    const q10 = pickBalanced(pool10Distinct.length > 0 ? pool10Distinct : pool10, rand, usage);
 
     const sections = buildSections(singles, multis, experiments, q10, q12, q16);
     const ids = sections.flatMap((section) => section.questionIds);
     const signature = paperSignature(ids);
     if (usedSignatures.has(signature)) continue;
+
+    // 任意两套仿真卷最多共享 5 道题，进一步降低跨卷重复感。
+    const candidateSet = new Set(ids);
+    const tooSimilar = paperSets.some((existing) => {
+      let shared = 0;
+      for (const id of candidateSet) {
+        if (existing.has(id)) {
+          shared += 1;
+          if (shared > MAX_SHARED_QUESTIONS) return true;
+        }
+      }
+      return false;
+    });
+    if (tooSimilar) continue;
+
     usedSignatures.add(signature);
+    paperSets.push(candidateSet);
+    for (const id of ids) usage.set(id, (usage.get(id) ?? 0) + 1);
 
     return {
       id: `mock-paper-${String(number).padStart(3, '0')}`,
@@ -269,9 +316,13 @@ function generatePaper(number: number, usedSignatures: Set<string>): Paper {
 
 function buildPapers(): Paper[] {
   const papers: Paper[] = [MOCK_PAPER];
-  const usedSignatures = new Set<string>([paperSignature(paperQuestionIds(MOCK_PAPER))]);
+  const mockIds = paperQuestionIds(MOCK_PAPER);
+  const usedSignatures = new Set<string>([paperSignature(mockIds)]);
+  const paperSets: Set<string>[] = [new Set(mockIds)];
+  const usage = new Map<string, number>();
+  for (const id of mockIds) usage.set(id, 1);
   for (let number = 2; number <= TOTAL_MOCK_PAPERS; number += 1) {
-    papers.push(generatePaper(number, usedSignatures));
+    papers.push(generatePaper(number, usedSignatures, paperSets, usage));
   }
   return papers;
 }

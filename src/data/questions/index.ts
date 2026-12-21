@@ -1,23 +1,39 @@
 import type { ModuleId } from '../modules';
 import type { Question, QuestionTier, QuestionType } from '../types';
 import { mechanicsQuestions } from './mechanics';
+import { mechanicsExtraQuestions } from './mechanics-extra';
 import { curvilinearQuestions } from './curvilinear';
+import { curvilinearExtraQuestions } from './curvilinear-extra';
 import { energyQuestions } from './energy';
+import { energyExtraQuestions } from './energy-extra';
 import { electricityQuestions } from './electricity';
+import { electricityExtraQuestions } from './electricity-extra';
 import { magnetismQuestions } from './magnetism';
+import { magnetismExtraQuestions } from './magnetism-extra';
 import { wavesQuestions } from './waves';
+import { wavesExtraQuestions } from './waves-extra';
 import { thermalQuestions } from './thermal';
+import { thermalExtraQuestions } from './thermal-extra';
 import { experimentsQuestions } from './experiments';
+import { experimentsExtraQuestions } from './experiments-extra';
 
 export const QUESTIONS: Question[] = [
   ...mechanicsQuestions,
+  ...mechanicsExtraQuestions,
   ...curvilinearQuestions,
+  ...curvilinearExtraQuestions,
   ...energyQuestions,
+  ...energyExtraQuestions,
   ...electricityQuestions,
+  ...electricityExtraQuestions,
   ...magnetismQuestions,
+  ...magnetismExtraQuestions,
   ...wavesQuestions,
+  ...wavesExtraQuestions,
   ...thermalQuestions,
+  ...thermalExtraQuestions,
   ...experimentsQuestions,
+  ...experimentsExtraQuestions,
 ];
 
 export const QUESTION_MAP = new Map<string, Question>(QUESTIONS.map((question) => [question.id, question]));
