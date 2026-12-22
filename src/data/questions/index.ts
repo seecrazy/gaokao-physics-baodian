@@ -16,24 +16,40 @@ import { thermalQuestions } from './thermal';
 import { thermalExtraQuestions } from './thermal-extra';
 import { experimentsQuestions } from './experiments';
 import { experimentsExtraQuestions } from './experiments-extra';
+import { mechanicsGeneratedQuestions } from './generated/mechanics-generated';
+import { curvilinearGeneratedQuestions } from './generated/curvilinear-generated';
+import { energyGeneratedQuestions } from './generated/energy-generated';
+import { electricityGeneratedQuestions } from './generated/electricity-generated';
+import { magnetismGeneratedQuestions } from './generated/magnetism-generated';
+import { wavesGeneratedQuestions } from './generated/waves-generated';
+import { thermalGeneratedQuestions } from './generated/thermal-generated';
+import { experimentsGeneratedQuestions } from './generated/experiments-generated';
 
 export const QUESTIONS: Question[] = [
   ...mechanicsQuestions,
   ...mechanicsExtraQuestions,
+  ...mechanicsGeneratedQuestions,
   ...curvilinearQuestions,
   ...curvilinearExtraQuestions,
+  ...curvilinearGeneratedQuestions,
   ...energyQuestions,
   ...energyExtraQuestions,
+  ...energyGeneratedQuestions,
   ...electricityQuestions,
   ...electricityExtraQuestions,
+  ...electricityGeneratedQuestions,
   ...magnetismQuestions,
   ...magnetismExtraQuestions,
+  ...magnetismGeneratedQuestions,
   ...wavesQuestions,
   ...wavesExtraQuestions,
+  ...wavesGeneratedQuestions,
   ...thermalQuestions,
   ...thermalExtraQuestions,
+  ...thermalGeneratedQuestions,
   ...experimentsQuestions,
   ...experimentsExtraQuestions,
+  ...experimentsGeneratedQuestions,
 ];
 
 export const QUESTION_MAP = new Map<string, Question>(QUESTIONS.map((question) => [question.id, question]));
